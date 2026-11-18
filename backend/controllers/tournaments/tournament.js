@@ -201,7 +201,7 @@ const loadTournamentInfo = async (tournamentId) => {
       )
       .catch(() => ({ rows: [] })),
     pool
-      .query("SELECT nickname, profile_picture FROM users WHERE id = $1", [
+      .query("SELECT id, nickname, profile_picture FROM users WHERE id = $1", [
         tournament.created_by,
       ])
       .catch(() => ({ rows: [] })),
