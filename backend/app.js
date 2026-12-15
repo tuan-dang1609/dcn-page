@@ -8,6 +8,7 @@ import { ensureRankingTables } from "./utils/tournamentRanking.js";
 import userRouter from "./controllers/users.js";
 import loginRouter from "./controllers/login.js";
 import milestoneRouter from "./controllers/tournaments/milestones.js";
+import tftLobbyRouter from "./controllers/tournaments/tftLobby.js";
 import teamRouter from "./controllers/teams.js";
 import teamInvitesRouter from "./controllers/team_invites.js";
 import groupRouter from "./controllers/groups.js";
@@ -205,6 +206,7 @@ const app = new Elysia()
   .group("/api/pickem", (app) => app.use(pickemRouter))
   .group("/api/tournaments", (app) => app.use(tournamentRouter))
   .group("/api/tournaments/milestones", (app) => app.use(milestoneRouter))
+  .group("/api/tournaments/tft", (app) => app.use(tftLobbyRouter))
   .group("/api/tournaments/rules", (app) => app.use(ruleRouter))
   .group("/api/tournaments/prizes", (app) => app.use(prizeRouter))
   .group("/api/tournaments/requirements", (app) => app.use(requirementRouter))

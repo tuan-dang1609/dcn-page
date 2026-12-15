@@ -351,7 +351,7 @@ const HeroBanner = ({ tournament }: HeroBannerProps) => {
     nowMs >= checkInStartMs &&
     nowMs <= checkInEndMs;
 
-  // Check-in: cá nhân tự check-in; giải theo đội thì đội trưởng của lượt đăng ký
+  // Check-in: chỉ giải cá nhân tự check-in; giải theo đội do BTC check-in hộ
   const canShowHeaderCheckIn = Boolean(
     myRegisteredTeamId && (isIndividualMode || isEntryCaptain),
   );
@@ -503,7 +503,18 @@ const HeroBanner = ({ tournament }: HeroBannerProps) => {
                   </Button>
                 ) : null}
 
-                {canShowHeaderCheckIn ? (
+                {/* Giải theo đội: BTC check-in hộ sau khi xác nhận phí cọc → chỉ hiện trạng thái */}
+                {!isIndividualMode && myRegisteredTeamId ? (
+                  <span
+                    className={`flex h-11 items-center px-1 text-sm font-semibold ${
+                      myTeamCheckedIn ? "text-[#F2F0EB]" : "text-[#9A9893]"
+                    }`}
+                  >
+                    {myTeamCheckedIn ? "Đã check-in" : "Chờ BTC xác nhận cọc & check-in"}
+                  </span>
+                ) : null}
+
+                {canShowHeaderCheckIn && isIndividualMode ? (
                   isCheckInOpen ? (
                     <Button
                       onClick={handleHeaderCheckIn}

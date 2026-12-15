@@ -13,6 +13,7 @@ import type {
   TournamentTeamResult,
 } from "@/api/tournaments";
 import PageLoader from "@/components/PageLoader";
+import TftLobbyBoard from "@/components/tft/TftLobbyBoard";
 import {
   Table,
   TableHeader,
@@ -537,7 +538,10 @@ const LeaderboardPage = () => {
       {isTournamentLoading ? (
         <PageLoader label="Đang tải bảng xếp hạng..." fullScreen={false} />
       ) : isIndividualMode ? (
-        <IndividualResultsTable tournamentId={tournamentId} />
+        <TftLobbyBoard
+          tournamentId={tournamentId}
+          fallback={<IndividualResultsTable tournamentId={tournamentId} />}
+        />
       ) : hasPlayerStats ? (
         <PlayerLeaderboard tournamentId={tournamentId} isValorant={isValorant} isLol={isLol} />
       ) : (

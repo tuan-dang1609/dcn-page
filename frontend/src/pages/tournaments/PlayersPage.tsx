@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
+import axios from "axios";
 import { useOutletContext, useParams } from "react-router-dom";
+import { toast } from "sonner";
+import { API_BASE } from "@/lib/apiBase";
 import { useAuth } from "@/contexts/AuthContext";
 import { TOURNAMENT_LOGO } from "@/data/tournament";
 import {
@@ -51,9 +54,15 @@ type PlayersOutletContext = {
     registered?: RegisteredTeam[];
     registered_count?: number;
     max_participate?: number;
+    created_by?: { id?: number | string } | null;
+    check_in_start?: string | null;
+    check_in_end?: string | null;
   };
   isLoading?: boolean;
+  refetch?: () => unknown;
 };
+
+const STAFF_ROLE_IDS = new Set([1, 2, 3]);
 
 const toNumber = (value: unknown) => {
   if (value === null || value === undefined || value === "") return null;
@@ -73,15 +82,49 @@ const CheckInBadge = ({ checkedIn }: { checkedIn: boolean }) => (
   </span>
 );
 
+/**
+ * BTC: bấm để check-in / bỏ check-in cho đội (sau khi xác nhận phí cọc).
+ * Chặn click lan lên hàng (hàng mở danh sách thành viên).
+ */
+const CheckInToggle = ({
+  checkedIn,
+  busy,
+  onToggle,
+}: {
+  checkedIn: boolean;
+  busy: boolean;
+  onToggle: () => void;
+}) => (
+  <button
+    type="button"
+    disabled={busy}
+    onClick={(event) => {
+      event.stopPropagation();
+      onToggle();
+    }}
+    title={checkedIn ? "Bấm để bỏ check-in" : "Đã nhận cọc — bấm để check-in cho đội"}
+    className={`inline-flex min-h-11 items-center border px-3 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap transition-colors disabled:opacity-50 ${
+      checkedIn
+        ? "border-emerald-500/70 bg-emerald-950/40 text-emerald-200 hover:border-emerald-300"
+        : "border-[#F2F0EB] text-[#F2F0EB] hover:bg-[#F2F0EB] hover:text-[#0B0B0B]"
+    }`}
+  >
+    {busy ? "Đang lưu…" : checkedIn ? "Đã check-in" : "Check-in"}
+  </button>
+);
+
 /** TFT solo / individual — UI riêng, không dùng chung layout đội. */
 const IndividualPlayersTable = ({
   rows,
   userId,
   userRiotAccount,
+  showCheckIn,
 }: {
   rows: RegisteredTeam[];
   userId: number | null;
   userRiotAccount: string;
+  /** false = giải không có check-in → ẩn cột. */
+  showCheckIn: boolean;
 }) => (
   <div className={`${TOURNAMENT_PANEL_CLASS} w-full overflow-x-auto`}>
     <Table className="w-full min-w-0">
@@ -102,11 +145,13 @@ const IndividualPlayersTable = ({
           >
             Riot ID
           </TableHead>
-          <TableHead
-            className={`${TOURNAMENT_TABLE_HEADER_CLASS} w-24 text-center whitespace-nowrap sm:w-28`}
-          >
-            Check-in
-          </TableHead>
+          {showCheckIn ? (
+            <TableHead
+              className={`${TOURNAMENT_TABLE_HEADER_CLASS} w-24 text-center whitespace-nowrap sm:w-28`}
+            >
+              Check-in
+            </TableHead>
+          ) : null}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -155,11 +200,13 @@ const IndividualPlayersTable = ({
                   {riotId || "—"}
                 </span>
               </TableCell>
-              <TableCell
-                className={`${TOURNAMENT_TABLE_CELL_CLASS} text-center`}
-              >
-                <CheckInBadge checkedIn={Boolean(participant.isCheckedIn)} />
-              </TableCell>
+              {showCheckIn ? (
+                <TableCell
+                  className={`${TOURNAMENT_TABLE_CELL_CLASS} text-center`}
+                >
+                  <CheckInBadge checkedIn={Boolean(participant.isCheckedIn)} />
+                </TableCell>
+              ) : null}
             </TableRow>
           );
         })}
@@ -174,11 +221,17 @@ const TeamPlayersTable = ({
   userTeamId,
   selectedTournamentTeamId,
   onOpenTeam,
+  canManage,
+  busyId,
+  onToggleCheckIn,
 }: {
   rows: RegisteredTeam[];
   userTeamId: number | null;
   selectedTournamentTeamId: number | null;
   onOpenTeam: (tournamentTeamId: number | null) => void;
+  canManage: boolean;
+  busyId: number | null;
+  onToggleCheckIn: (tournamentTeamId: number, checkedIn: boolean) => void;
 }) => (
   <div className={`${TOURNAMENT_PANEL_CLASS} w-full overflow-x-auto`}>
     <Table className={TOURNAMENT_TABLE_MIN_CLASS}>
@@ -262,7 +315,15 @@ const TeamPlayersTable = ({
               <TableCell
                 className={`${TOURNAMENT_TABLE_CELL_CLASS} text-center`}
               >
-                <CheckInBadge checkedIn={isCheckedIn} />
+                {canManage && tournamentTeamId !== null ? (
+                  <CheckInToggle
+                    checkedIn={isCheckedIn}
+                    busy={busyId === tournamentTeamId}
+                    onToggle={() => onToggleCheckIn(tournamentTeamId, !isCheckedIn)}
+                  />
+                ) : (
+                  <CheckInBadge checkedIn={isCheckedIn} />
+                )}
               </TableCell>
             </TableRow>
           );
@@ -273,9 +334,39 @@ const TeamPlayersTable = ({
 );
 
 const PlayersPage = () => {
-  const { tournament, isLoading } = useOutletContext<PlayersOutletContext>();
+  const { tournament, isLoading, refetch } =
+    useOutletContext<PlayersOutletContext>();
   const { game } = useParams();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
+  const [checkInBusyId, setCheckInBusyId] = useState<number | null>(null);
+  // Giải để trống giờ check-in = không có check-in.
+  const hasCheckIn = Boolean(tournament?.check_in_start && tournament?.check_in_end);
+  const canManageCheckIn =
+    Boolean(user) &&
+    (STAFF_ROLE_IDS.has(Number(user?.role_id)) ||
+      (toNumber(tournament?.created_by?.id) !== null &&
+        toNumber(tournament?.created_by?.id) === toNumber(user?.id)));
+
+  const toggleCheckIn = async (tournamentTeamId: number, checkedIn: boolean) => {
+    if (!token) return;
+    setCheckInBusyId(tournamentTeamId);
+    try {
+      await axios.patch(
+        `${API_BASE}/api/tournaments/teams/${tournamentTeamId}/check-in`,
+        { checked_in: checkedIn },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      toast.success(checkedIn ? "Đã check-in cho đội" : "Đã bỏ check-in");
+      await refetch?.();
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? (error.response?.data as { message?: string } | undefined)?.message
+        : undefined;
+      toast.error(message || "Không cập nhật được check-in");
+    } finally {
+      setCheckInBusyId(null);
+    }
+  };
   const [selectedTournamentTeamId, setSelectedTournamentTeamId] = useState<
     number | null
   >(null);
@@ -324,7 +415,7 @@ const PlayersPage = () => {
           <p className={TOURNAMENT_SECTION_META_CLASS}>
             {registeredCount}
             {maxParticipate ? ` / ${maxParticipate}` : ""} {unitLabel} đăng ký
-            {apiPlayersRaw.length > 0
+            {hasCheckIn && apiPlayersRaw.length > 0
               ? ` · ${checkedInCount} đã check-in`
               : ""}
           </p>
@@ -358,6 +449,7 @@ const PlayersPage = () => {
             rows={apiPlayersRaw}
             userId={userId}
             userRiotAccount={String(user?.riot_account ?? "").trim()}
+            showCheckIn={hasCheckIn}
           />
         ) : (
           <TeamPlayersTable
@@ -365,6 +457,9 @@ const PlayersPage = () => {
             userTeamId={userTeamId}
             selectedTournamentTeamId={selectedTournamentTeamId}
             onOpenTeam={openTeamModal}
+            canManage={canManageCheckIn}
+            busyId={checkInBusyId}
+            onToggleCheckIn={toggleCheckIn}
           />
         )
       ) : null}

@@ -540,10 +540,9 @@ const TournamentSetupPage = () => {
 
   const applyTournamentToForm = (selected: TournamentListItem) => {
     const selectedGame = gameById.get(String(selected.game_id ?? ""));
-    const fallbackCheckInStart =
-      selected.check_in_start ?? selected.register_start ?? null;
-    const fallbackCheckInEnd =
-      selected.check_in_end ?? selected.register_end ?? null;
+    // Để trống = giải không có check-in (không tự lấy giờ đăng ký).
+    const fallbackCheckInStart = selected.check_in_start ?? null;
+    const fallbackCheckInEnd = selected.check_in_end ?? null;
 
     setTournamentForm((prev) => ({
       ...prev,
@@ -1331,7 +1330,7 @@ const TournamentSetupPage = () => {
               </div>
               <div className="space-y-1">
                 <label className="text-xstext-[#EEEEEE]">
-                  Check-in start (GMT+7)
+                  Check-in start (GMT+7) · để trống = không check-in
                 </label>
                 <Input
                   type="datetime-local"

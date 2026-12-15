@@ -115,8 +115,10 @@ teamTourRoute.patch(
          tt.tournament_id,
          t.register_start,
          t.register_end,
-         COALESCE(t.check_in_start, t.register_start) AS check_in_start,
-         COALESCE(t.check_in_end, t.register_end) AS check_in_end,
+         t.check_in_start,
+         t.check_in_end,
+         COALESCE(NULLIF(TRIM(to_jsonb(t)->>'registration_mode'), ''), 'org') AS registration_mode,
+         t.created_by AS tournament_created_by,
          tm.created_by,
          tt.captain_user_id
        FROM tournament_teams tt
@@ -133,25 +135,41 @@ teamTourRoute.patch(
     }
 
     const registration = registrationRows[0];
+    const isManager =
+      isStaff || Number(registration.tournament_created_by) === Number(user.id);
+
+    // Giải theo đội: đội nộp cọc, BTC xác nhận rồi check-in hộ — đội không tự check-in.
+    // Giải cá nhân: vẫn tự check-in trong khung giờ.
+    if (registration.registration_mode !== "individual" && !isManager) {
+      set.status = 403;
+      return {
+        message: "BTC sẽ check-in cho đội sau khi xác nhận phí cọc",
+      };
+    }
+
     const isCaptainOfTeam =
       roleId === 4 && Number(user.team_id) === Number(registration.team_id);
     const isTeamOwner = Number(registration.created_by) === Number(user.id);
     // Đội trưởng của lượt đăng ký giải này (lead org chỉ định khi đăng ký)
     const isRegistrationCaptain = Number(registration.captain_user_id) === Number(user.id);
 
-    if (!isStaff && !isCaptainOfTeam && !isTeamOwner && !isRegistrationCaptain) {
+    if (!isManager && !isCaptainOfTeam && !isTeamOwner && !isRegistrationCaptain) {
       set.status = 401;
       return {
         message: "Bạn không có quyền check-in cho đội này",
       };
     }
 
+    if (!registration.check_in_start || !registration.check_in_end) {
+      set.status = 400;
+      return { message: "Giải này không có check-in" };
+    }
+
     const now = Date.now();
-    const canCheckInNow = isWithinRange(
-      now,
-      registration.check_in_start,
-      registration.check_in_end,
-    );
+    // BTC check-in được bất cứ lúc nào (xác nhận cọc có thể trước giờ mở check-in)
+    const canCheckInNow =
+      isManager ||
+      isWithinRange(now, registration.check_in_start, registration.check_in_end);
 
     if (!canCheckInNow) {
       set.status = 400;
