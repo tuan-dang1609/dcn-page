@@ -115,8 +115,8 @@ teamTourRoute.patch(
          tt.tournament_id,
          t.register_start,
          t.register_end,
-         COALESCE(t.check_in_start, t.register_start) AS check_in_start,
-         COALESCE(t.check_in_end, t.register_end) AS check_in_end,
+         t.check_in_start,
+         t.check_in_end,
          COALESCE(NULLIF(TRIM(to_jsonb(t)->>'registration_mode'), ''), 'org') AS registration_mode,
          t.created_by AS tournament_created_by,
          tm.created_by,
@@ -158,6 +158,11 @@ teamTourRoute.patch(
       return {
         message: "Bạn không có quyền check-in cho đội này",
       };
+    }
+
+    if (!registration.check_in_start || !registration.check_in_end) {
+      set.status = 400;
+      return { message: "Giải này không có check-in" };
     }
 
     const now = Date.now();

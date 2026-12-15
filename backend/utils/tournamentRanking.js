@@ -1,4 +1,5 @@
 import { pool } from "./db.js";
+import { buildTftTournamentRanking } from "./tftLobby.js";
 
 const DEFAULT_POINT_RULES = [10, 7, 5, 4, 3, 2, 1, 0];
 
@@ -1438,6 +1439,35 @@ export const recalculateTournamentResults = async (tournamentId) => {
       teams: 0,
       rankings: [],
       is_final: false,
+    };
+  }
+
+  // Giải TFT cá nhân chạy theo lobby (tft_stages): BXH lấy từ điểm từng ván.
+  const tftRanking = await buildTftTournamentRanking(
+    normalizedTournamentId,
+    teamIds,
+  );
+  if (tftRanking) {
+    const pointMap = await getSeriesPointMap(seriesId);
+    await upsertTournamentResults({
+      tournamentId: normalizedTournamentId,
+      rankings: tftRanking.rankings,
+      pointMap,
+      isFinal: tftRanking.isFinal,
+    });
+    await rebuildAchievements({
+      tournamentId: normalizedTournamentId,
+      rankings: tftRanking.rankings,
+      isFinal: tftRanking.isFinal,
+    });
+    await rebuildSeriesTotals(seriesId);
+    return {
+      tournament_id: normalizedTournamentId,
+      series_id: seriesId,
+      format_type: "tft_lobby",
+      teams: tftRanking.rankings.length,
+      rankings: tftRanking.rankings,
+      is_final: tftRanking.isFinal,
     };
   }
 

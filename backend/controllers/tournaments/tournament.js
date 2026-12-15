@@ -97,8 +97,8 @@ const loadTournamentInfo = async (tournamentId) => {
   const { rows: tRows } = await pool.query(
     `SELECT t.id, t.name, t.slug, t.game_id, g.short_name, g.name AS game_name, g.icon_game_url, f.name AS format, t.banner_url, t.season, t.date_start,
       t.date_end, t.register_start, t.register_end,
-      COALESCE(t.check_in_start, t.register_start) AS check_in_start,
-      COALESCE(t.check_in_end, t.register_end) AS check_in_end,
+      t.check_in_start,
+      t.check_in_end,
       t.created_by, t.max_player_per_team, t.max_participate,
       COALESCE(NULLIF(TRIM(to_jsonb(t)->>'registration_mode'), ''), 'org') AS registration_mode
    FROM tournaments t
@@ -761,8 +761,8 @@ tournamentRouter.post(
       date_end,
       register_start,
       register_end,
-      check_in_start ?? register_start,
-      check_in_end ?? register_end,
+      check_in_start ?? null, // để trống = giải không có check-in
+      check_in_end ?? null,
       userId,
       resolvedMaxPlayerPerTeam,
       max_participate,
@@ -947,8 +947,8 @@ tournamentRouter.patch(
       date_end,
       register_start,
       register_end,
-      check_in_start ?? register_start,
-      check_in_end ?? register_end,
+      check_in_start ?? null, // để trống = giải không có check-in
+      check_in_end ?? null,
       resolvedMaxPlayerPerTeam,
       max_participate,
     ];

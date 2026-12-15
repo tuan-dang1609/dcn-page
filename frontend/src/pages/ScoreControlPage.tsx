@@ -33,6 +33,8 @@ import { initRoundBanPick } from "@/api/banpick";
 import { tournamentsBaseUrl } from "@/api/tournaments/client";
 import { useAuth } from "@/contexts/AuthContext";
 import PageLoader from "@/components/PageLoader";
+import TftLobbyBoard from "@/components/tft/TftLobbyBoard";
+import { fetchTftLobbyState } from "@/api/tftLobby";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -362,6 +364,26 @@ const ScoreControlPage = () => {
   const focusMatchIdRef = useRef<number | null>(null);
 
   const [tournamentIdInput, setTournamentIdInput] = useState("");
+  /** Giải TFT cá nhân: nhập điểm theo lobby thay cho danh sách match. */
+  const [tftTournamentId, setTftTournamentId] = useState<number | null>(null);
+
+  /** true nếu là giải TFT cá nhân → hiện bảng lobby TFT thay cho bracket. */
+  const detectTftTournament = async (tournamentId: number) => {
+    try {
+      const state = await fetchTftLobbyState(tournamentId, token);
+      if (String(state.registration_mode) === "individual") {
+        setTftTournamentId(tournamentId);
+        setBrackets([]);
+        setMatches([]);
+        setSelectedBracketId("");
+        return true;
+      }
+    } catch {
+      // Không đọc được trạng thái TFT → dùng luồng bracket bình thường.
+    }
+    setTftTournamentId(null);
+    return false;
+  };
   const [brackets, setBrackets] = useState<Bracket[]>([]);
   const [selectedBracketId, setSelectedBracketId] = useState("");
   const [matches, setMatches] = useState<EditableMatch[]>([]);
@@ -445,6 +467,7 @@ const ScoreControlPage = () => {
 
     const run = async () => {
       if (!tournamentId) return;
+      if (await detectTftTournament(tournamentId)) return;
 
       try {
         const response = await getBracketsByTournamentId(tournamentId);
@@ -773,6 +796,14 @@ const ScoreControlPage = () => {
         title: "Thiếu tournament_id",
         description: "Vui lòng nhập tournament_id hợp lệ.",
         variant: "destructive",
+      });
+      return;
+    }
+
+    if (await detectTftTournament(tournamentId)) {
+      toast({
+        title: "Giải TFT cá nhân",
+        description: "Nhập điểm theo lobby ở khung TFT bên dưới.",
       });
       return;
     }
@@ -1400,6 +1431,20 @@ const ScoreControlPage = () => {
           ) : null}
         </section>
 
+        {tftTournamentId ? (
+          <section className="space-y-4 border border-[#2C2B29] bg-[#0B0B0B] p-4 text-[#F2F0EB] md:p-6">
+            <h2 className="text-lg font-extrabold">
+              TFT · Giải #{tftTournamentId} — nhập điểm theo lobby
+            </h2>
+            <TftLobbyBoard
+              manage
+              tournamentId={tftTournamentId}
+              fallback={<p className="text-sm text-[#9A9893]">Không tải được dữ liệu TFT.</p>}
+            />
+          </section>
+        ) : null}
+
+        {tftTournamentId ? null : (
         <section className="rounded-xl border border-border bg-card p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">Danh sách match</h2>
@@ -2016,6 +2061,7 @@ const ScoreControlPage = () => {
             </div>
           ) : null}
         </section>
+        )}
       </div>
     </div>
   );
