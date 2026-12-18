@@ -50,10 +50,10 @@ export const BracketMatchCardShell = ({
       : formatBracketMatchShortDate(dateScheduled);
 
   const statusClass = isLive
-    ? "font-bold text-[#FF4A3D]"
+    ? "font-bold text-[#FF2E6E]"
     : isDone
-      ? `text-[#F2F0EB] ${isClickable ? "underline underline-offset-[3px]" : ""}`
-      : "text-[#9A9893]";
+      ? `text-white ${isClickable ? "underline underline-offset-[3px]" : ""}`
+      : "text-[#A29DB2]";
 
   return (
     <div className={`${BRACKET_CARD_CLASS} flex flex-col ${className}`} style={style}>
@@ -61,12 +61,12 @@ export const BracketMatchCardShell = ({
         className="flex shrink-0 items-start justify-between gap-2 text-xs tabular-nums"
         style={{ height: BRACKET_MATCH_TITLE_H }}
       >
-        <span className="min-w-0 truncate font-bold text-[#F2F0EB]">{title}</span>
+        <span className="min-w-0 truncate font-bold text-white">{title}</span>
         {banPickMatchId && !isDone && game && slug ? (
           <Link
             to={`/tournament/${game}/${slug}/lobby/${banPickMatchId}`}
             onClick={(event) => event.stopPropagation()}
-            className="shrink-0 font-bold text-[#FF4A3D] underline underline-offset-[3px]"
+            className="shrink-0 font-bold text-[#E6E61E] underline underline-offset-[3px]"
           >
             Ban/pick →
           </Link>
@@ -75,8 +75,8 @@ export const BracketMatchCardShell = ({
         )}
       </div>
       <div
-        className={`${BRACKET_INNER_CARD_CLASS} flex min-h-0 flex-1 flex-col divide-y divide-[#2C2B29] ${
-          isLive ? "border-[#FF4A3D] outline outline-1 outline-[#FF4A3D]" : ""
+        className={`${BRACKET_INNER_CARD_CLASS} flex min-h-0 flex-1 flex-col divide-y divide-[#352C4A] ${
+          isLive ? "border-[#FF2E6E] outline outline-1 outline-[#FF2E6E]" : ""
         }`}
       >
         {children}

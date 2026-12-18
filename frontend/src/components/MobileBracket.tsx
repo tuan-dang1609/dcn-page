@@ -39,8 +39,8 @@ type Props<T> = {
 
 const TAB_BASE =
   "flex min-h-11 shrink-0 items-center whitespace-nowrap px-3.5 text-sm font-bold";
-const TAB_ON = "bg-[#F2F0EB] text-[#0B0B0B]";
-const TAB_OFF = "border border-[#2C2B29] text-[#F2F0EB]";
+const TAB_ON = "bg-[#E6E61E] text-[#1B1527]";
+const TAB_OFF = "border border-[#352C4A] text-white";
 
 const MobileBracket = <T,>({ rounds, renderMatch, getMatchKey, isMatchDone, footer }: Props<T>) => {
   const sections = useMemo(
@@ -81,9 +81,9 @@ const MobileBracket = <T,>({ rounds, renderMatch, getMatchKey, isMatchDone, foot
   const next = rounds[index + 1];
 
   return (
-    <div className="text-[#F2F0EB]">
+    <div className="text-white">
       {sections.length > 1 ? (
-        <div className="grid border border-[#2C2B29]" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}>
+        <div className="grid border border-[#352C4A]" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}>
           {sections.map((section) => (
             <button
               key={section}
@@ -98,7 +98,7 @@ const MobileBracket = <T,>({ rounds, renderMatch, getMatchKey, isMatchDone, foot
                 if (first) setSelectedKey(first.key);
               }}
               className={`min-h-11 truncate px-2 text-sm font-bold ${
-                section === activeSection ? TAB_ON : "text-[#F2F0EB]"
+                section === activeSection ? TAB_ON : "text-white"
               }`}
             >
               {section}
@@ -124,19 +124,19 @@ const MobileBracket = <T,>({ rounds, renderMatch, getMatchKey, isMatchDone, foot
         ))}
       </div>
 
-      <div className="mt-4 border-t-2 border-[#F2F0EB] pt-2">
+      <div className="mt-4 border-t-2 border-[#4A4063] pt-2">
         <div className="text-[15px] font-extrabold">
           {selected.section && sections.length > 1 ? `${selected.section} · ` : ""}
           {selected.title}
         </div>
-        {selected.meta ? <div className="text-[13px] text-[#9A9893]">{selected.meta}</div> : null}
+        {selected.meta ? <div className="text-[13px] text-[#A29DB2]">{selected.meta}</div> : null}
       </div>
 
       <div className="mt-3 grid gap-5">
         {selected.groups.map((group) => (
           <div key={group.key}>
             {group.label ? (
-              <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold text-[#9A9893]">
+              <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold text-[#A29DB2]">
                 <span>{group.label}</span>
                 {group.aside}
               </div>

@@ -31,10 +31,10 @@ import {
  * Sáng lập: đổi vai trò lead, chuyển quyền, giải tán (khi chưa có lịch sử thi đấu).
  */
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
 const PRIMARY_BTN =
-  "inline-flex min-h-11 items-center justify-center bg-[#F2F0EB] px-5 text-sm font-extrabold text-[#0B0B0B] disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center bg-[#E6E61E] px-5 text-sm font-extrabold text-[#1B1527] disabled:opacity-50";
 const GHOST_BTN = `inline-flex min-h-11 items-center justify-center border ${RULE} px-4 text-sm font-bold disabled:opacity-50`;
 const SMALL_BTN = `inline-flex min-h-9 items-center border ${RULE} px-2.5 text-xs font-bold disabled:opacity-50`;
 
@@ -74,7 +74,7 @@ const OrgDetailPage = () => {
 
   if (groupQuery.isLoading) {
     return (
-      <div className="min-h-screen bg-[#0B0B0B] text-[#F2F0EB]">
+      <div className="min-h-screen bg-[#1B1527] text-white">
         <GroupsHeader />
         <p className={`${PAGE_FRAME_CLASS} pt-8 text-sm ${GREY}`}>Đang tải…</p>
       </div>
@@ -82,9 +82,9 @@ const OrgDetailPage = () => {
   }
   if (!group) {
     return (
-      <div className="min-h-screen bg-[#0B0B0B] text-[#F2F0EB]">
+      <div className="min-h-screen bg-[#1B1527] text-white">
         <GroupsHeader />
-        <p className={`${PAGE_FRAME_CLASS} pt-8 text-sm text-[#FF4A3D]`}>Không tìm thấy org / đội.</p>
+        <p className={`${PAGE_FRAME_CLASS} pt-8 text-sm text-[#FF2E6E]`}>Không tìm thấy org / đội.</p>
       </div>
     );
   }
@@ -137,7 +137,7 @@ const OrgDetailPage = () => {
           <button
             type="button"
             disabled={busy}
-            className={`${SMALL_BTN} text-[#FF4A3D]`}
+            className={`${SMALL_BTN} text-[#FF2E6E]`}
             onClick={() => {
               if (!window.confirm(`Mời ${memberName(member)} ra khỏi ${isOrg ? "org" : "đội"}?`)) return;
               void run(() => kickMember(group.id, member.user_id, token!), "Đã mời ra khỏi nhóm");
@@ -164,7 +164,7 @@ const OrgDetailPage = () => {
         <button
           type="button"
           disabled={busy}
-          className={`${GHOST_BTN} text-[#FF4A3D]`}
+          className={`${GHOST_BTN} text-[#FF2E6E]`}
           onClick={() => {
             if (!window.confirm(`Rời ${group.name}?`)) return;
             void run(() => leaveGroup(group.id, token!), "Đã rời nhóm");
@@ -193,7 +193,7 @@ const OrgDetailPage = () => {
     return (
       <div className="flex w-full max-w-md flex-wrap gap-2">
         <input
-          className={`min-h-11 min-w-0 flex-1 border ${RULE} bg-transparent px-3 text-sm outline-none focus:border-[#F2F0EB]`}
+          className={`min-h-11 min-w-0 flex-1 border ${RULE} bg-transparent px-3 text-sm outline-none focus:border-[#4A4063]`}
           placeholder="Lời nhắn (không bắt buộc)"
           value={message}
           maxLength={300}
@@ -212,7 +212,7 @@ const OrgDetailPage = () => {
   })();
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-[#F2F0EB]">
+    <div className="min-h-screen bg-[#1B1527] text-white">
       <GroupsHeader />
       <main className={`${PAGE_FRAME_CLASS} pb-16 pt-6`}>
         <div className="text-sm">
@@ -222,13 +222,13 @@ const OrgDetailPage = () => {
         </div>
 
         {/* Đầu trang */}
-        <div className="mt-6 flex flex-wrap items-center gap-4 border-b-2 border-[#F2F0EB] pb-5">
+        <div className="mt-6 flex flex-wrap items-center gap-4 border-b-2 border-[#4A4063] pb-5">
           <GroupLogo group={group} size={72} />
           <div className="min-w-0 flex-1">
             <div className={`text-xs ${GREY}`}>
               {isOrg ? "Org" : "Đội lẻ"} · {group.short_name} · {group.members.length} người
             </div>
-            <h1 className="m-0 truncate text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] md:text-[48px]">
+            <h1 className="font-display m-0 truncate text-[32px] font-bold uppercase leading-[1.1] md:text-[48px]">
               {group.name}
             </h1>
           </div>
@@ -238,11 +238,11 @@ const OrgDetailPage = () => {
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
           {/* Thành viên */}
           <section>
-            <h2 className="m-0 border-b border-[#F2F0EB] pb-2 text-[15px] font-extrabold">Thành viên</h2>
+            <h2 className="m-0 border-b border-[#4A4063] pb-2 text-[15px] font-extrabold">Thành viên</h2>
             <ul className="m-0 list-none p-0">
               {group.members.map((member) => (
                 <li key={member.user_id} className={`flex min-h-14 flex-wrap items-center gap-3 border-b ${RULE} py-2`}>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden border border-[#2C2B29]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden border border-[#352C4A]">
                     {member.profile_picture ? (
                       <img src={member.profile_picture} alt="" className="h-full w-full object-cover" />
                     ) : (
@@ -255,7 +255,7 @@ const OrgDetailPage = () => {
                   </span>
                   <span
                     className={`shrink-0 text-xs font-bold ${
-                      member.role === "founder" || member.role === "captain" ? "text-[#F2F0EB]" : GREY
+                      member.role === "founder" || member.role === "captain" ? "text-white" : GREY
                     }`}
                   >
                     {ROLE_LABEL[member.role]}
@@ -266,7 +266,7 @@ const OrgDetailPage = () => {
             </ul>
 
             {/* Giải */}
-            <h2 className="m-0 mt-10 border-b border-[#F2F0EB] pb-2 text-[15px] font-extrabold">Giải đấu</h2>
+            <h2 className="m-0 mt-10 border-b border-[#4A4063] pb-2 text-[15px] font-extrabold">Giải đấu</h2>
             {group.tournaments.length ? (
               <ul className="m-0 list-none p-0">
                 {group.tournaments.map((tournament) => (
@@ -294,10 +294,10 @@ const OrgDetailPage = () => {
           {canManage ? (
             <aside className="grid content-start gap-10">
               <section>
-                <h2 className="m-0 border-b border-[#F2F0EB] pb-2 text-[15px] font-extrabold">
+                <h2 className="m-0 border-b border-[#4A4063] pb-2 text-[15px] font-extrabold">
                   Đơn xin vào{" "}
                   {group.pending_requests.length ? (
-                    <span className="text-[#FF4A3D]">({group.pending_requests.length})</span>
+                    <span className="text-[#FF2E6E]">({group.pending_requests.length})</span>
                   ) : null}
                 </h2>
                 {group.pending_requests.length ? (
@@ -311,7 +311,7 @@ const OrgDetailPage = () => {
                           <button
                             type="button"
                             disabled={busy}
-                            className="inline-flex min-h-9 items-center bg-[#F2F0EB] px-3 text-xs font-extrabold text-[#0B0B0B] disabled:opacity-50"
+                            className="inline-flex min-h-9 items-center bg-[#E6E61E] px-3 text-xs font-extrabold text-[#1B1527] disabled:opacity-50"
                             onClick={() => void run(() => decideJoinRequest(request.id, "approve", token!), "Đã duyệt")}
                           >
                             Duyệt
@@ -334,18 +334,18 @@ const OrgDetailPage = () => {
               </section>
 
               <section>
-                <h2 className="m-0 border-b border-[#F2F0EB] pb-2 text-[15px] font-extrabold">Link mời</h2>
+                <h2 className="m-0 border-b border-[#4A4063] pb-2 text-[15px] font-extrabold">Link mời</h2>
                 <p className={`text-sm ${GREY}`}>Ai mở link là vào {isOrg ? "org" : "đội"} ngay. Link hết hạn sau 72 giờ.</p>
                 {group.invite_links.map((link) => (
                   <div key={link.id} className={`flex flex-wrap items-center gap-2 border-b ${RULE} py-2 text-xs`}>
-                    <code className="min-w-0 flex-1 truncate text-[#9A9893]">{inviteUrl(link.token)}</code>
+                    <code className="min-w-0 flex-1 truncate text-[#A29DB2]">{inviteUrl(link.token)}</code>
                     <button type="button" className={SMALL_BTN} onClick={() => void copyLink(link.token)}>
                       Sao chép
                     </button>
                     <button
                       type="button"
                       disabled={busy}
-                      className={`${SMALL_BTN} text-[#FF4A3D]`}
+                      className={`${SMALL_BTN} text-[#FF2E6E]`}
                       onClick={() => void run(() => revokeInviteLink(group.id, link.id, token!), "Đã thu hồi link")}
                     >
                       Thu hồi
@@ -369,12 +369,12 @@ const OrgDetailPage = () => {
 
               {isOwner ? (
                 <section>
-                  <h2 className="m-0 border-b border-[#2C2B29] pb-2 text-[15px] font-extrabold">Giải tán</h2>
+                  <h2 className="m-0 border-b border-[#352C4A] pb-2 text-[15px] font-extrabold">Giải tán</h2>
                   <p className={`text-sm ${GREY}`}>Chỉ giải tán được khi chưa có lịch sử thi đấu.</p>
                   <button
                     type="button"
                     disabled={busy}
-                    className={`${GHOST_BTN} border-[#FF4A3D] text-[#FF4A3D]`}
+                    className={`${GHOST_BTN} border-[#FF2E6E] text-[#FF2E6E]`}
                     onClick={() => {
                       if (!window.confirm(`Giải tán ${group.name}? Không thể hoàn tác.`)) return;
                       void run(() => disbandGroup(group.id, token!), "Đã giải tán", () => navigate("/orgs"));

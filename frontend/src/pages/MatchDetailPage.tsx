@@ -59,15 +59,15 @@ import LolCodePanel from "@/components/LolCodePanel";
 import { getMatchLineups } from "@/api/matchLineups";
 
 // Bảng chỉ số kiểu canvas: tiêu đề chữ xám không nền, kẻ 2px màu chữ dưới tiêu đề
-const MATCH_STAT_PANEL = "overflow-hidden bg-[#0B0B0B]";
+const MATCH_STAT_PANEL = "overflow-hidden bg-[#1B1527]";
 const MATCH_STAT_TH =
-  "px-2 py-1.5 text-center text-xs font-normal text-[#9A9893] bg-[#0B0B0B]";
+  "px-2 py-1.5 text-center text-xs font-normal text-[#A29DB2] bg-[#1B1527]";
 const MATCH_STAT_TH_NAME =
-  "sticky left-0 z-20 min-w-[120px] max-w-[140px] bg-[#0B0B0B] px-2.5 py-1.5 text-left text-[#F2F0EB] sm:min-w-[140px] sm:max-w-[180px] sm:px-3";
+  "sticky left-0 z-20 min-w-[120px] max-w-[140px] bg-[#1B1527] px-2.5 py-1.5 text-left text-white sm:min-w-[140px] sm:max-w-[180px] sm:px-3";
 const MATCH_STAT_TD =
-  "px-2 py-3 text-[13px] text-[#F2F0EB] text-center tabular-nums";
+  "px-2 py-3 text-[13px] text-white text-center tabular-nums";
 const MATCH_STAT_TD_NAME =
-  "sticky left-0 z-10 max-w-[140px] bg-[#0B0B0B] group-hover:bg-[#151515] px-2.5 py-3 sm:max-w-[180px] sm:px-3";
+  "sticky left-0 z-10 max-w-[140px] bg-[#1B1527] group-hover:bg-[#231C33] px-2.5 py-3 sm:max-w-[180px] sm:px-3";
 const MATCH_STAT_TR = `${TOURNAMENT_TABLE_ROW_INTERACTIVE_CLASS} group`;
 
 const formatDate = (d: string) =>
@@ -2026,7 +2026,7 @@ const MapScoreRow = ({
   const bgImg = mapImages[map.mapName];
 
   return (
-    <div className="relative h-12 overflow-hidden border border-neutral-700 bg-[#141414] sm:h-14">
+    <div className="relative h-12 overflow-hidden border border-neutral-700 bg-[#231C33] sm:h-14">
       <div className="absolute inset-0">
         <img src={bgImg} alt="" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[#0a0a0a]/80" />
@@ -2814,10 +2814,10 @@ const FPSStatTable = ({
 // Phong cách "bảng đấu in" theo design/LienQuan.dc.html: góc vuông, kẻ 1px,
 // không nền xám, tab đang chọn đảo màu. Chỉ hiện chỉ số có trong DB.
 const AOV_FONT = "font-['Be_Vietnam_Pro',sans-serif]";
-const AOV_INK = "text-[#F2F0EB]";
-const AOV_GREY = "text-[#9A9893]";
-const AOV_ACCENT = "text-[#FF4A3D]";
-const AOV_RULE = "border-[#2C2B29]";
+const AOV_INK = "text-white";
+const AOV_GREY = "text-[#A29DB2]";
+const AOV_ACCENT = "text-[#E6E61E]";
+const AOV_RULE = "border-[#352C4A]";
 const AOV_ROW_GRID = "md:grid-cols-[minmax(0,1fr)_120px_80px_64px]";
 
 const formatAovDuration = (sec?: number | null) => {
@@ -2909,7 +2909,7 @@ const AOVStatTable = ({ match }: { match: MatchDetail }) => {
         <div
           role="tablist"
           aria-label="Chọn ván"
-          className="grid border border-[#F2F0EB]"
+          className="grid border border-[#4A4063]"
           style={{ gridTemplateColumns: `repeat(${games.length}, minmax(0, 1fr))` }}
         >
           {games.map((game, i) => {
@@ -2934,11 +2934,11 @@ const AOVStatTable = ({ match }: { match: MatchDetail }) => {
                 aria-selected={on}
                 onClick={() => setActiveTab(i)}
                 className={`min-h-14 px-2.5 py-2 text-left transition-colors md:min-h-14 md:px-4 md:py-2 ${
-                  i > 0 ? "border-l border-[#F2F0EB]" : ""
+                  i > 0 ? "border-l border-[#4A4063]" : ""
                 } ${
                   on
-                    ? "bg-[#F2F0EB] text-[#0B0B0B]"
-                    : "bg-transparent text-[#F2F0EB] hover:bg-[#F2F0EB]/5"
+                    ? "bg-[#E6E61E] text-[#1B1527]"
+                    : "bg-transparent text-white hover:bg-white/5"
                 }`}
               >
                 <span className="block text-sm font-extrabold md:text-base">
@@ -3010,7 +3010,7 @@ const AOVStatTable = ({ match }: { match: MatchDetail }) => {
           key={team.roster.teamTag || team.roster.teamName}
           className="mt-6 md:mt-8"
         >
-          <div className="flex items-baseline gap-2 border-b-2 border-[#F2F0EB] pb-1.5 md:gap-3 md:pb-2">
+          <div className="flex items-baseline gap-2 border-b-2 border-[#4A4063] pb-1.5 md:gap-3 md:pb-2">
             <h3 className="m-0 min-w-0 truncate text-sm font-extrabold md:text-base">
               {team.roster.teamName}
             </h3>
@@ -3347,7 +3347,7 @@ const GAME_LABEL: Partial<Record<MatchDetail["gameType"], string>> = {
 const PageTeamLogo = ({ team }: { team: MatchDetail["team1"] }) => {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden border border-[#2C2B29] md:h-[72px] md:w-[72px]">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden border border-[#352C4A] md:h-[72px] md:w-[72px]">
       {team.logo && !failed ? (
         <img
           src={team.logo}
@@ -3356,7 +3356,7 @@ const PageTeamLogo = ({ team }: { team: MatchDetail["team1"] }) => {
           onError={() => setFailed(true)}
         />
       ) : (
-        <span className="text-xs font-extrabold text-[#9A9893] md:text-[15px]">{team.tag}</span>
+        <span className="text-xs font-extrabold text-[#A29DB2] md:text-[15px]">{team.tag}</span>
       )}
     </div>
   );
@@ -3378,10 +3378,10 @@ const PageTeamBlock = ({
   >
     <PageTeamLogo team={team} />
     <div className="min-w-0">
-      <div className="hidden text-xs text-[#9A9893] md:block">{team.tag}</div>
+      <div className="hidden text-xs text-[#A29DB2] md:block">{team.tag}</div>
       <div
         className={`truncate text-[17px] font-extrabold leading-[1.25] tracking-[-0.02em] transition-colors md:text-[36px] md:leading-[1.2] ${
-          lost ? "text-[#9A9893]" : ""
+          lost ? "text-[#A29DB2]" : ""
         }`}
       >
         {team.name}
@@ -3454,19 +3454,19 @@ const MatchPageHeader = ({
           <Link to={backTo} className="font-semibold">
             ← Nhánh đấu
           </Link>{" "}
-          <span className="text-[#9A9893]">
+          <span className="text-[#A29DB2]">
             / {[match.roundName, match.tournamentName].filter(Boolean).join(" · ")}
           </span>
         </div>
         {prevLink || nextLink ? (
           <div className="flex gap-5 text-[13px]">
             {prevLink ? (
-              <Link to={prevLink} className="text-[#9A9893] hover:text-[#F2F0EB]">
+              <Link to={prevLink} className="text-[#A29DB2] hover:text-white">
                 ← Trận trước
               </Link>
             ) : null}
             {nextLink ? (
-              <Link to={nextLink} className="text-[#9A9893] hover:text-[#F2F0EB]">
+              <Link to={nextLink} className="text-[#A29DB2] hover:text-white">
                 Trận sau →
               </Link>
             ) : null}
@@ -3474,9 +3474,9 @@ const MatchPageHeader = ({
         ) : null}
       </div>
 
-      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-[13px] text-[#9A9893]">
+      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-[13px] text-[#A29DB2]">
         <span>
-          <strong className="text-[#F2F0EB]">{GAME_LABEL[match.gameType] ?? match.gameType}</strong>
+          <strong className="text-white">{GAME_LABEL[match.gameType] ?? match.gameType}</strong>
           {[match.format, formatDate(match.date)]
             .filter(Boolean)
             .map((part) => ` · ${part}`)
@@ -3486,12 +3486,12 @@ const MatchPageHeader = ({
           {isCompleted ? (
             <>Kết thúc{minutes > 0 ? ` · ${minutes} phút` : ""}</>
           ) : (
-            <strong className="text-[#FF4A3D]">Chưa kết thúc</strong>
+            <strong className="text-[#FF2E6E]">Chưa kết thúc</strong>
           )}
         </span>
       </div>
 
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-t-2 border-[#F2F0EB] pt-4 md:gap-8 md:pt-6">
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-t-2 border-[#4A4063] pt-4 md:gap-8 md:pt-6">
         <PageTeamBlock
           team={match.team1}
           lost={banPickTurn ? actingSlot === "team2" : decided && s1 < s2}
@@ -3502,11 +3502,11 @@ const MatchPageHeader = ({
             {actingSlot ? (
               <TurnArrow direction={actingSlot === "team1" ? "left" : "right"} />
             ) : (
-              <span className="text-[40px] font-extrabold leading-none tracking-[-0.03em] text-[#9A9893] md:text-[64px]">
+              <span className="text-[40px] font-extrabold leading-none tracking-[-0.03em] text-[#A29DB2] md:text-[64px]">
                 VS
               </span>
             )}
-            <span className="whitespace-nowrap text-[11px] font-bold text-[#9A9893] md:text-[13px]">
+            <span className="whitespace-nowrap text-[11px] font-bold text-[#A29DB2] md:text-[13px]">
               {actingSlot && banPickTurn.action
                 ? `${(actingSlot === "team1" ? match.team1 : match.team2).tag} ${TURN_VERB[banPickTurn.action]}`
                 : banPickTurn.status === "done"
@@ -3517,7 +3517,7 @@ const MatchPageHeader = ({
         ) : (
           <div className="whitespace-nowrap text-[48px] font-extrabold leading-[1.05] tracking-[-0.04em] tabular-nums md:text-[96px]">
             {s1}
-            <span className="mx-1.5 font-normal text-[#9A9893] md:mx-4">–</span>
+            <span className="mx-1.5 font-normal text-[#A29DB2] md:mx-4">–</span>
             {s2}
           </div>
         )}
@@ -3528,7 +3528,7 @@ const MatchPageHeader = ({
         />
       </div>
 
-      <div className="mt-5 border-t border-[#2C2B29]" />
+      <div className="mt-5 border-t border-[#352C4A]" />
     </header>
   );
 };
@@ -4029,7 +4029,7 @@ const MatchDetailPage = ({
     if (isPanel) {
       return (
         <div className="flex items-start justify-between gap-4 px-4 py-6 md:px-8">
-          <p className="text-sm text-[#9A9893]">Không tìm thấy trận đấu.</p>
+          <p className="text-sm text-[#A29DB2]">Không tìm thấy trận đấu.</p>
           <MatchPanelCloseButton onClose={onClose} />
         </div>
       );
@@ -4347,17 +4347,17 @@ const MatchDetailPage = ({
 
       {shouldShowMatchDetailBlockedNotice ? (
         <section className="mx-auto w-full max-w-[1440px] px-4 md:px-8 py-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border border-[#2C2B29] px-4 py-4 md:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-[#352C4A] px-4 py-4 md:px-5">
             <div className="min-w-0">
               <p className="m-0 text-base font-extrabold">Trận chưa kết thúc</p>
-              <p className="m-0 mt-1 text-sm text-[#9A9893]">
+              <p className="m-0 mt-1 text-sm text-[#A29DB2]">
                 Ban/pick map và kết quả sẽ hiện ở đây khi trận xong. Chủ đội vào phòng ban/pick để cấm/chọn map.
               </p>
             </div>
             {numId ? (
               <Link
                 to={buildLobbyLink(numId)}
-                className="inline-flex min-h-11 shrink-0 items-center bg-[#F2F0EB] px-5 text-sm font-extrabold text-[#0B0B0B] hover:opacity-90"
+                className="inline-flex min-h-11 shrink-0 items-center bg-[#E6E61E] px-5 text-sm font-extrabold text-[#1B1527] hover:opacity-90"
               >
                 Vào ban/pick
               </Link>
@@ -4430,7 +4430,7 @@ const MatchDetailPage = ({
                 : "Trận này chưa được BTC tạo phòng ban/pick."}
             </p>
             {banPickRoom.error ? (
-              <p className="text-xs text-[#FF4A3D]">{banPickRoom.error}</p>
+              <p className="text-xs text-[#FF2E6E]">{banPickRoom.error}</p>
             ) : null}
           </div>
         </section>

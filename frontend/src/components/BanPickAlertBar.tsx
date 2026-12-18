@@ -77,25 +77,25 @@ const BanPickAlertBar = () => {
     <div
       className={
         myTurn
-          ? "bg-[#F2F0EB] text-[#0B0B0B]"
-          : "border-b border-[#2C2B29] bg-[#0B0B0B] text-[#F2F0EB]"
+          ? "bg-[#E6E61E] text-[#1B1527]"
+          : "border-b border-[#352C4A] bg-[#1B1527] text-white"
       }
       role="status"
     >
       <div className="mx-auto flex min-h-14 w-full max-w-[1440px] items-center gap-3 px-4 md:px-8">
         {!myTurn ? (
-          <span className="h-2 w-2 shrink-0 bg-[#FF4A3D]" aria-hidden="true" />
+          <span className="h-2 w-2 shrink-0 bg-[#FF2E6E]" aria-hidden="true" />
         ) : null}
         <span className={`min-w-0 flex-1 truncate text-sm ${myTurn ? "font-extrabold" : "font-bold"}`}>
           {label}
           {!myTurn && room.format ? (
-            <span className="font-normal text-[#9A9893]"> · {room.format.replace("BO", "Bo")}</span>
+            <span className="font-normal text-[#A29DB2]"> · {room.format.replace("BO", "Bo")}</span>
           ) : null}
         </span>
         {running && remaining !== null ? (
           <span
             className={`shrink-0 text-base font-extrabold tabular-nums ${
-              remaining <= 5 ? "text-[#FF4A3D]" : ""
+              remaining <= 5 ? "text-[#FF2E6E]" : ""
             }`}
           >
             {formatClock(remaining)}
@@ -104,7 +104,7 @@ const BanPickAlertBar = () => {
         <Link
           to={room.link}
           className={`inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-extrabold no-underline ${
-            myTurn ? "bg-[#0B0B0B] text-[#F2F0EB]" : "bg-[#F2F0EB] text-[#0B0B0B]"
+            myTurn ? "bg-[#1B1527] text-white" : "bg-[#E6E61E] text-[#1B1527]"
           }`}
         >
           Vào ngay

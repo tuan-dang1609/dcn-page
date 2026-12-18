@@ -8,6 +8,8 @@ import {
 
 interface NavigationProps {
   tournamentId?: number | string | null;
+  /** Giải cá nhân (TFT lobby): không có nhánh đấu, người chơi thay cho đội. */
+  individual?: boolean;
   className?: string;
 }
 
@@ -15,7 +17,7 @@ interface NavigationProps {
  * Liên kết chữ trên đầu trang (design/Main.dc.html): mục đang xem gạch chân dày,
  * không khung, không nền. Trên mobile là một dải cuộn ngang, mỗi mục cao 44px.
  */
-const Navigation = ({ tournamentId, className = "" }: NavigationProps) => {
+const Navigation = ({ tournamentId, individual = false, className = "" }: NavigationProps) => {
   const { game, slug } = useParams();
   const queryClient = useQueryClient();
   const basePath = game && slug ? `/tournament/${game}/${slug}` : "/tournament";
@@ -24,10 +26,12 @@ const Navigation = ({ tournamentId, className = "" }: NavigationProps) => {
     () =>
       [
         { to: basePath, label: "Tổng quan", tab: "overview" as const },
-        { to: `${basePath}/bracket`, label: "Nhánh đấu", tab: "bracket" as const },
+        ...(individual
+          ? []
+          : [{ to: `${basePath}/bracket`, label: "Nhánh đấu", tab: "bracket" as const }]),
         {
           to: `${basePath}/participants`,
-          label: "Đội tham gia",
+          label: individual ? "Người chơi" : "Đội tham gia",
           tab: "participants" as const,
         },
         {
@@ -36,8 +40,8 @@ const Navigation = ({ tournamentId, className = "" }: NavigationProps) => {
           tab: "leaderboard" as const,
         },
         { to: `${basePath}/rule`, label: "Luật", tab: "rule" as const },
-      ] as const,
-    [basePath],
+      ],
+    [basePath, individual],
   );
 
   const handlePrefetch = (tab: TournamentTab) => {
@@ -48,7 +52,7 @@ const Navigation = ({ tournamentId, className = "" }: NavigationProps) => {
   return (
     <nav
       aria-label="Mục giải đấu"
-      className={`flex gap-6 overflow-x-auto text-sm md:gap-8 ${className}`}
+      className={`flex gap-1 overflow-x-auto rounded-xl border border-[#352C4A] bg-[#231C33] p-1 ${className}`}
     >
       {links.map((link) => (
         <NavLink
@@ -58,10 +62,10 @@ const Navigation = ({ tournamentId, className = "" }: NavigationProps) => {
           onMouseEnter={() => handlePrefetch(link.tab)}
           onFocus={() => handlePrefetch(link.tab)}
           className={({ isActive }) =>
-            `flex min-h-11 shrink-0 items-center whitespace-nowrap underline-offset-[6px] ${
+            `font-display flex min-h-12 min-w-[120px] flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-4 text-[15px] font-bold uppercase tracking-[0.05em] no-underline transition-colors ${
               isActive
-                ? "font-semibold underline decoration-2"
-                : "no-underline hover:underline hover:decoration-1"
+                ? "bg-[#E6E61E] text-[#1B1527] hover:text-[#1B1527]"
+                : "text-white hover:bg-white/5 hover:text-white"
             }`
           }
         >

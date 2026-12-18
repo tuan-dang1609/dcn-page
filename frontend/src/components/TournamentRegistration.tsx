@@ -1155,7 +1155,7 @@ const TournamentRegistration = ({
 
     return (
       <Dialog open={open} onOpenChange={resetAndClose}>
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-md gap-0 rounded-sm border-neutral-700 bg-[#141414] p-0 text-neutral-200 shadow-none sm:w-full sm:max-w-md">
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-md gap-0 rounded-sm border-neutral-700 bg-[#231C33] p-0 text-neutral-200 shadow-none sm:w-full sm:max-w-md">
           <DialogHeader className="space-y-2 border-b border-neutral-700 px-4 py-4 text-left sm:px-5">
             <DialogTitle className="text-sm font-extrabold uppercase tracking-widest text-white">
               {soloAlreadyRegistered ? "Quản lý đăng ký" : "Đăng ký cá nhân"}

@@ -230,10 +230,10 @@ const MatchRow = ({ match, legSplit }: { match: DisplayMatch; legSplit: number }
   const hasWinner = isCompleted && Boolean(match.winner);
   const teamTone = (name: string) =>
     !hasWinner
-      ? "text-[#F2F0EB]"
+      ? "text-white"
       : match.winner === name
-        ? "font-bold text-[#F2F0EB]"
-        : "text-[#9A9893]";
+        ? "font-bold text-white"
+        : "text-[#A29DB2]";
 
   const content = (
     <div className="flex min-h-14 items-center gap-2 px-2.5 py-2 md:gap-3 md:px-3">
@@ -244,11 +244,11 @@ const MatchRow = ({ match, legSplit }: { match: DisplayMatch; legSplit: number }
         </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 border border-[#2C2B29] px-2 py-1 md:gap-2 md:px-3">
+      <div className="flex shrink-0 items-center gap-1.5 border border-[#352C4A] px-2 py-1 md:gap-2 md:px-3">
         <span className="w-8 text-right text-sm font-bold tabular-nums">
           {scores.left}
         </span>
-        <span className="text-xs text-[#9A9893]">–</span>
+        <span className="text-xs text-[#A29DB2]">–</span>
         <span className="w-8 text-left text-sm font-bold tabular-nums">
           {scores.right}
         </span>
@@ -268,7 +268,7 @@ const MatchRow = ({ match, legSplit }: { match: DisplayMatch; legSplit: number }
         {isCompleted ? (
           <span className="underline underline-offset-[3px]">Kết quả →</span>
         ) : (
-          <span className="text-[#9A9893]">{boLabel}</span>
+          <span className="text-[#A29DB2]">{boLabel}</span>
         )}
       </div>
     </div>
@@ -435,7 +435,7 @@ const RoundRobinBracket = ({
             </thead>
             <tbody>
               {standings.map((standing, index) => (
-                <tr key={standing.teamId} className="transition-colors hover:bg-[#F2F0EB]/5">
+                <tr key={standing.teamId} className="transition-colors hover:bg-white/5">
                   <td className="border-b border-border px-3 py-2 font-bold">
                     {index + 1}
                   </td>

@@ -28,9 +28,9 @@ const InfoSection = ({
   title: string;
   children: ReactNode;
 }) => (
-  <section>
-    <h2 className="m-0 text-lg font-extrabold leading-[1.3]">{title}</h2>
-    <dl className="m-0 mt-2 border-t-2 border-[#F2F0EB]">{children}</dl>
+  <section className="overflow-hidden rounded-xl border border-[#352C4A] bg-[#231C33]">
+    <h2 className="font-display m-0 border-b border-[#352C4A] px-5 py-3.5 text-[15px] font-bold uppercase tracking-[0.04em]">{title}</h2>
+    <dl className="m-0 px-5">{children}</dl>
   </section>
 );
 
@@ -43,8 +43,8 @@ const InfoRow = ({
   children: ReactNode;
   strong?: boolean;
 }) => (
-  <div className="flex items-baseline justify-between gap-4 border-b border-[#2C2B29] py-2.5 text-sm">
-    <dt className={strong ? "font-bold" : "text-[#9A9893]"}>{label}</dt>
+  <div className="flex items-baseline justify-between gap-4 border-b border-[#352C4A] py-3 text-sm last:border-b-0">
+    <dt className={strong ? "font-bold" : "text-[#A29DB2]"}>{label}</dt>
     <dd className="m-0 min-w-0 text-right font-semibold tabular-nums">
       {children}
     </dd>
@@ -75,18 +75,18 @@ const Sidebar = ({ tournament, isLoading = false }: SidebarProps) => {
     : (requirement?.device ?? "—");
 
   return (
-    <aside className="space-y-10">
+    <aside className="space-y-5 lg:pt-[52px]">
       <InfoSection title="Giải thưởng">
         {isLoading ? (
-          <p className="py-3 text-sm text-[#9A9893]">Đang tải…</p>
+          <p className="py-3 text-sm text-[#A29DB2]">Đang tải…</p>
         ) : prizeItems.length ? (
           prizeItems.map((item, index) => (
             <InfoRow key={item.key} label={item.place} strong={index === 0}>
-              {item.prize}
+              <span className="font-display text-[15px] font-bold text-[#E6E61E]">{item.prize}</span>
             </InfoRow>
           ))
         ) : (
-          <p className="py-3 text-sm text-[#9A9893]">Chưa công bố giải thưởng.</p>
+          <p className="py-3 text-sm text-[#A29DB2]">Chưa công bố giải thưởng.</p>
         )}
       </InfoSection>
 
@@ -96,7 +96,7 @@ const Sidebar = ({ tournament, isLoading = false }: SidebarProps) => {
           {requirement?.pner_only ? "THPT Phú Nhuận" : "Mọi trường"}
         </InfoRow>
         <InfoRow label="Thiết bị">{deviceLabel}</InfoRow>
-        <InfoRow label="Discord PN">
+        <InfoRow label="Discord Làng Deadline Pini">
           {requirement?.discord ? "Bắt buộc" : "Không bắt buộc"}
         </InfoRow>
       </InfoSection>
@@ -109,7 +109,7 @@ const Sidebar = ({ tournament, isLoading = false }: SidebarProps) => {
         </InfoRow>
         <InfoRow label="Discord">
           <a href="#" className="underline underline-offset-4">
-            THPT Phú Nhuận
+            Làng Deadline Pini
           </a>
         </InfoRow>
       </InfoSection>

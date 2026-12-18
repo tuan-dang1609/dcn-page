@@ -3,10 +3,10 @@ import HeroBanner from "@/components/HeroBanner";
 import Timeline from "@/components/Timeline";
 import Sidebar from "@/components/Sidebar";
 import PageLoader from "@/components/PageLoader";
+import SiteHeader from "@/components/SiteHeader";
 import {
   PAGE_FRAME_CLASS,
   TournamentMasthead,
-  TournamentPageIntro,
 } from "@/components/TournamentMasthead";
 import { useTournamentBySlug } from "@/hooks/useTournamentBySlug";
 import {
@@ -14,15 +14,8 @@ import {
   type TournamentTab,
 } from "@/hooks/useTournamentPrefetch";
 import { TOURNAMENT_PAGE_BG_CLASS } from "@/components/tournamentTheme";
+import { isIndividualTournament } from "@/lib/tournamentFormat";
 import { Outlet, useMatch, useLocation, useParams } from "react-router-dom";
-
-const TAB_SUBTITLE: Record<TournamentTab, string> = {
-  overview: "Tổng quan",
-  participants: "Đội tham gia",
-  bracket: "Nhánh đấu",
-  leaderboard: "Xếp hạng",
-  rule: "Luật thi đấu",
-};
 
 const Layout = () => {
   const isTournamentHome = Boolean(useMatch("/tournament/:game/:slug"));
@@ -58,6 +51,7 @@ const Layout = () => {
   const location = useLocation();
 
   const tournamentTitle = tournament?.name?.trim() || "Giải đấu";
+  const isIndividual = isIndividualTournament(tournament?.registration_mode);
 
   useEffect(() => {
     const pageTitle = isMatchDetailPage
@@ -114,47 +108,37 @@ const Layout = () => {
     );
   }
 
-  const masthead = (
-    <TournamentMasthead name={tournament?.name} tournamentId={tournament?.id} />
+  // Mọi tab: thanh menu chung → hero của giải → thanh tab dính đầu → nội dung (như iesf.gg).
+  const tabBar = (
+    <TournamentMasthead tournamentId={tournament?.id} individual={isIndividual} />
   );
 
   if (isTournamentHome && isLoading && !tournament) {
     return (
-      <div className="min-h-screen bg-background">
-        {masthead}
+      <div className="min-h-screen">
+        <SiteHeader seriesSlug={null} />
         <PageLoader label="Đang tải giải đấu..." fullScreen={false} />
       </div>
     );
   }
 
-  // Tổng quan: tiêu đề giải + thông tin + đăng ký, rồi lịch trình và cột thông tin.
-  if (isTournamentHome) {
-    return (
-      <div className={`min-h-screen bg-background ${TOURNAMENT_PAGE_BG_CLASS}`}>
-        {masthead}
-        <HeroBanner tournament={tournament} />
+  return (
+    <div className={`min-h-screen ${TOURNAMENT_PAGE_BG_CLASS}`}>
+      <SiteHeader seriesSlug={tournament ? (tournament.series_slug ?? null) : null} />
+      <HeroBanner tournament={tournament} />
+      {tabBar}
+      {isTournamentHome ? (
         <div
-          className={`${PAGE_FRAME_CLASS} grid grid-cols-1 gap-12 pb-20 pt-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16`}
+          className={`${PAGE_FRAME_CLASS} grid grid-cols-1 gap-8 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10`}
         >
           <Timeline tournament={tournament} />
           <Sidebar tournament={tournament} isLoading={isLoading} />
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={`min-h-screen bg-background ${TOURNAMENT_PAGE_BG_CLASS}`}>
-      {masthead}
-      <TournamentPageIntro
-        eyebrow={tournament?.game_name || tournament?.short_name}
-        title={TAB_SUBTITLE[activeTab]}
-        tournament={tournament}
-        isLoading={isLoading}
-      />
-      <main className={`${PAGE_FRAME_CLASS} pb-16 pt-10`}>
-        <Outlet context={{ tournament, isLoading, refetch }} />
-      </main>
+      ) : (
+        <main className={`${PAGE_FRAME_CLASS} pb-16 pt-6`}>
+          <Outlet context={{ tournament, isLoading, refetch }} />
+        </main>
+      )}
     </div>
   );
 };

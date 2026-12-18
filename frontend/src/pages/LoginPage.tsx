@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LogIn, ArrowLeft } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { authHref, safeReturnTo } from "@/lib/returnTo";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
@@ -14,7 +15,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const returnTo = searchParams.get("returnTo") || "/";
+  const returnTo = safeReturnTo(searchParams.get("returnTo"));
 
   useEffect(() => {
     const initialUsername = searchParams.get("username");
@@ -28,7 +29,7 @@ const LoginPage = () => {
     const ok = await login(username, password);
     setLoading(false);
     if (ok) {
-      navigate(returnTo);
+      navigate(returnTo, { replace: true });
       return;
     }
 
@@ -98,7 +99,7 @@ const LoginPage = () => {
           </p>
           <p className="text-centertext-[#EEEEEE] text-xs mt-2">
             Chưa có tài khoản?{" "}
-            <Link to="/register" className="text-primary hover:underline">
+            <Link to={authHref("/register", searchParams.get("returnTo"))} className="text-primary hover:underline">
               Đăng ký ngay
             </Link>
           </p>

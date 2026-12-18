@@ -457,8 +457,8 @@ const PlayerRow = ({
     pickState || isHoveredTeam
       ? ""
       : isWinner
-        ? "text-[#F2F0EB]"
-        : "text-[#9A9893]";
+        ? "text-white"
+        : "text-[#A29DB2]";
 
   return (
     <div
@@ -643,10 +643,10 @@ const TeamListCard = ({
 
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 border-t-2 border-[#F2F0EB] pt-1.5">
+      <div className="flex items-baseline justify-between gap-3 border-t-2 border-[#4A4063] pt-1.5">
         <h3 className="m-0 text-[15px] font-extrabold">{title}</h3>
         {total ? (
-          <span className="text-[13px] tabular-nums text-[#9A9893]">
+          <span className="text-[13px] tabular-nums text-[#A29DB2]">
             {teams.length}/{total}
           </span>
         ) : null}
@@ -657,13 +657,13 @@ const TeamListCard = ({
             key={`${title}-${team.id}`}
             onMouseEnter={() => onHoverTeam({ teamId: team.id } as BracketHover)}
             onMouseLeave={() => onHoverTeam(null)}
-            className={`flex min-h-10 items-center gap-2.5 border-b border-[#2C2B29] transition-opacity ${
+            className={`flex min-h-10 items-center gap-2.5 border-b border-[#352C4A] transition-opacity ${
               hasHover && hoveredTeamId !== team.id ? "opacity-40" : ""
             }`}
           >
             <BracketTeamIcon teamId={team.id} logoUrl={team.logoUrl} name={team.name} />
             <span className="min-w-0 flex-1 truncate text-sm font-bold">{team.name}</span>
-            <span className="shrink-0 text-[13px] tabular-nums text-[#9A9893]">
+            <span className="shrink-0 text-[13px] tabular-nums text-[#A29DB2]">
               {team.wins}–{team.losses}
             </span>
           </li>
@@ -671,7 +671,7 @@ const TeamListCard = ({
         {Array.from({ length: tbdCount }, (_, index) => (
           <li
             key={`${title}-tbd-${index}`}
-            className="flex min-h-10 items-center border-b border-dashed border-[#2C2B29] text-sm text-[#8C8A85]"
+            className="flex min-h-10 items-center border-b border-dashed border-[#352C4A] text-sm text-[#8A84A0]"
           >
             —
           </li>
@@ -980,16 +980,16 @@ const SwissBracket = ({
     const canBeOut = losses === eliminateLosses - 1;
     if (!canAdvance && !canBeOut) return null;
     return (
-      <span className="text-[#9A9893]">
+      <span className="text-[#A29DB2]">
         {canAdvance ? (
           <>
-            Thắng → <span className="font-bold text-[#F2F0EB]">lọt vào</span>
+            Thắng → <span className="font-bold text-white">lọt vào</span>
           </>
         ) : null}
         {canAdvance && canBeOut ? " · " : null}
         {canBeOut ? (
           <>
-            Thua → <span className="font-bold text-[#FF4A3D]">bị loại</span>
+            Thua → <span className="font-bold text-[#FF2E6E]">bị loại</span>
           </>
         ) : null}
       </span>
@@ -1012,9 +1012,9 @@ const SwissBracket = ({
 
           return (
             <section key={`col-${colIndex}`} className="shrink-0" style={{ width: CARD_W }}>
-              <div className="border-t-2 border-[#F2F0EB] pt-1.5">
+              <div className="border-t-2 border-[#4A4063] pt-1.5">
                 <div className="text-[13px] font-bold">{getSwissColumnRoundTitle(colIndex)}</div>
-                <div className="text-[13px] text-[#9A9893]">{roundDate ?? "Chưa có lịch"}</div>
+                <div className="text-[13px] text-[#A29DB2]">{roundDate ?? "Chưa có lịch"}</div>
               </div>
 
               <div className="mt-4 grid" style={{ gap: STAGE_GAP }}>
@@ -1032,7 +1032,7 @@ const SwissBracket = ({
                       key={label}
                       className={`transition-opacity duration-150 ${dimmed ? "opacity-30" : ""}`}
                     >
-                      <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-[#2C2B29] pb-1.5 text-xs">
+                      <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-[#352C4A] pb-1.5 text-xs">
                         <span className="text-sm font-extrabold tabular-nums">
                           {isRecord ? label.replace("-", "–") : label}
                         </span>
@@ -1051,7 +1051,7 @@ const SwissBracket = ({
                         {Array.from({ length: placeholderCount }, (_, index) => (
                           <div
                             key={`${label}-placeholder-${index}`}
-                            className="flex items-center justify-center border border-dashed border-[#2C2B29] text-xs text-[#8C8A85]"
+                            className="flex items-center justify-center border border-dashed border-[#352C4A] text-xs text-[#8A84A0]"
                             style={{ width: CARD_W, height: CARD_H }}
                           >
                             Chờ xếp cặp

@@ -414,8 +414,8 @@ const PlayerRow = ({
     pickState || isHoveredTeam
       ? ""
       : isWinner
-        ? "text-[#F2F0EB]"
-        : "text-[#9A9893]";
+        ? "text-white"
+        : "text-[#A29DB2]";
 
   return (
     <div

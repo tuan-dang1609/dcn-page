@@ -106,7 +106,7 @@ const CheckInToggle = ({
     className={`inline-flex min-h-11 items-center border px-3 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap transition-colors disabled:opacity-50 ${
       checkedIn
         ? "border-emerald-500/70 bg-emerald-950/40 text-emerald-200 hover:border-emerald-300"
-        : "border-[#F2F0EB] text-[#F2F0EB] hover:bg-[#F2F0EB] hover:text-[#0B0B0B]"
+        : "border-[#4A4063] text-white hover:bg-[#E6E61E] hover:text-[#1B1527]"
     }`}
   >
     {busy ? "Đang lưu…" : checkedIn ? "Đã check-in" : "Check-in"}

@@ -100,10 +100,12 @@ const loadTournamentInfo = async (tournamentId) => {
       t.check_in_start,
       t.check_in_end,
       t.created_by, t.max_player_per_team, t.max_participate,
-      COALESCE(NULLIF(TRIM(to_jsonb(t)->>'registration_mode'), ''), 'org') AS registration_mode
+      COALESCE(NULLIF(TRIM(to_jsonb(t)->>'registration_mode'), ''), 'org') AS registration_mode,
+      s.slug AS series_slug, s.name AS series_name
    FROM tournaments t
    JOIN games g ON t.game_id = g.id
    LEFT JOIN formats f ON f.id = t.format_id
+   LEFT JOIN series s ON s.id = t.series_id
    WHERE t.id = $1
    LIMIT 1`,
     [tournamentId],

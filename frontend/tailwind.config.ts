@@ -20,6 +20,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Be Vietnam Pro", "sans-serif"],
+        display: ["Chakra Petch", "Be Vietnam Pro", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

@@ -41,7 +41,7 @@ export const TournamentSubpageHeader = ({
   const right = rightSlot ?? null;
 
   return (
-    <header className="relative border-b border-[#F2F0EB] bg-[#0B0B0B] text-[#F2F0EB]">
+    <header className="relative border-b border-[#4A4063] bg-[#1B1527] text-white">
 
       {/* Mobile: slots on top row, title below — tránh đè chữ */}
       <div className="relative mx-auto px-4 py-3 md:hidden">
@@ -57,7 +57,7 @@ export const TournamentSubpageHeader = ({
           <p className="text-[15px] font-extrabold leading-snug">
             {displayTitle}
           </p>
-          <p className="mt-0.5 text-xs text-[#9A9893]">
+          <p className="mt-0.5 text-xs text-[#A29DB2]">
             {subtitle}
           </p>
         </div>
@@ -69,7 +69,7 @@ export const TournamentSubpageHeader = ({
           <p className="mx-auto max-w-[min(720px,70%)] truncate text-[17px] font-extrabold leading-snug">
             {displayTitle}
           </p>
-          <p className="mt-0.5 text-[13px] text-[#9A9893]">
+          <p className="mt-0.5 text-[13px] text-[#A29DB2]">
             {subtitle}
           </p>
         </div>

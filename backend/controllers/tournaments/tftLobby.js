@@ -133,6 +133,37 @@ const loadEntrants = async (client, tournamentId) => {
   return checked.length ? checked : all;
 };
 
+/**
+ * Vòng điểm chưa có ván nào: danh sách người chơi = người đăng ký hiện tại
+ * (thêm người mới đăng ký, bỏ người đã huỷ). Trả về danh sách team_id sau khi đồng bộ.
+ */
+const syncSwissRoster = async (client, stage) => {
+  const entrants = await loadEntrants(client, stage.tournament_id);
+  const wanted = new Set(entrants);
+  const { rows } = await client.query(
+    `SELECT team_id FROM tft_player_totals WHERE stage_id = $1`,
+    [stage.id],
+  );
+  const current = new Set(rows.map((r) => toId(r.team_id)));
+  const removed = [...current].filter((id) => !wanted.has(id));
+  if (removed.length) {
+    await client.query(
+      `DELETE FROM tft_player_totals WHERE stage_id = $1 AND team_id = ANY($2::bigint[])`,
+      [stage.id, removed],
+    );
+  }
+  for (const teamId of entrants) {
+    if (current.has(teamId)) continue;
+    await client.query(
+      `INSERT INTO tft_player_totals (tournament_id, stage_id, team_id, total_points, wins,
+         top4, games_played, placement_counts, is_eliminated)
+       VALUES ($1, $2, $3, 0, 0, 0, 0, '{}'::jsonb, false)`,
+      [stage.tournament_id, stage.id, teamId],
+    );
+  }
+  return entrants;
+};
+
 const loadPlayers = async (db, tournamentId) => {
   const { rows } = await db.query(
     `SELECT DISTINCT ON (tt.team_id)
@@ -314,11 +345,33 @@ tftLobbyRouter.get(
       set.status = 404;
       return { error: "Tournament not found" };
     }
-    const [{ stages }, players, entrants] = await Promise.all([
+    const [{ stages: rawStages }, players, entrants] = await Promise.all([
       loadTftTournamentData(tournamentId),
       loadPlayers(pool, tournamentId),
       loadEntrants(pool, tournamentId),
     ]);
+    // Vòng điểm chưa đánh ván nào: hiện theo người đăng ký hiện tại (chốt lúc tạo Ván 1).
+    const stages = rawStages.map((stage) =>
+      stage.stage_type === "swiss" && !stage.rounds?.length
+        ? {
+            ...stage,
+            standings: entrants.map((teamId) => ({
+              team_id: teamId,
+              rank: null,
+              total_points: 0,
+              games_played: 0,
+              wins: 0,
+              top4: 0,
+              placement_counts: Array(LOBBY_SIZE).fill(0),
+              placements: {},
+              is_eliminated: false,
+              eliminated_after_game: null,
+              in_check: false,
+              is_champion: false,
+            })),
+          }
+        : stage,
+    );
     return {
       tournament_id: tournamentId,
       can_manage: canManage(user, tournament),
@@ -357,8 +410,9 @@ tftLobbyRouter.post(
 
         let entrants;
         if (stageType === "swiss") {
+          // Tạo trước được (kể cả khi còn mở đăng ký): danh sách người chơi còn tự cập nhật
+          // theo đăng ký cho tới lúc tạo Ván 1 — xem syncSwissRoster.
           entrants = shuffle(await loadEntrants(client, tournamentId));
-          if (entrants.length < 2) fail(400, "Cần ít nhất 2 người chơi đã đăng ký");
         } else {
           const swiss = existing.find((s) => s.stage_type === "swiss");
           const top = Math.min(LOBBY_SIZE, Math.max(2, Number(body?.top) || LOBBY_SIZE));
@@ -401,7 +455,8 @@ tftLobbyRouter.post(
             ? { name: "Vòng điểm", games_per_reshuffle: 2, max_games: 6, checkmate_threshold: 20 }
             : { name: "Chung kết Checkmate", games_per_reshuffle: 1, max_games: 8, checkmate_threshold: 20 };
         const cfg = readStageConfig(body, defaults);
-        if (stageType === "swiss") validateCutSchedule(cfg.cut_schedule, cfg.max_games, entrants.length);
+        // Số người còn đổi tới Ván 1 → giờ chỉ kiểm tra số ván; số người giữ lại kiểm tra lúc tạo Ván 1.
+        if (stageType === "swiss") validateCutSchedule(cfg.cut_schedule, cfg.max_games, 0);
         const { rows } = await client.query(
           `INSERT INTO tft_stages (tournament_id, stage_type, name, games_per_reshuffle,
              checkmate_threshold, max_games, placement_points, status, cut_schedule)
@@ -458,7 +513,12 @@ tftLobbyRouter.patch(
             `SELECT COUNT(*)::int AS n FROM tft_player_totals WHERE stage_id = $1`,
             [stageId],
           );
-          validateCutSchedule(cfg.cut_schedule, cfg.max_games, Number(cnt[0].n));
+          // Chưa có ván nào thì danh sách người chơi chưa chốt → chưa so với số người.
+          validateCutSchedule(
+            cfg.cut_schedule,
+            cfg.max_games,
+            roundsCreated ? Number(cnt[0].n) : 0,
+          );
           // Các lần cắt trước ván đã tạo thì không đổi được nữa (lobby đã chia theo đó).
           const lockedOld = normalizeCutSchedule(stage.cut_schedule).filter((c) => c.after_game < roundsCreated);
           const lockedNew = cfg.cut_schedule.filter((c) => c.after_game < roundsCreated);
@@ -549,6 +609,17 @@ tftLobbyRouter.post(
           fail(400, `Đã đủ ${stage.max_games} ván của stage này`);
         }
 
+        if (stage.stage_type === "swiss" && !last) {
+          // Ván 1: chốt danh sách người chơi theo đăng ký hiện tại, rồi mới kiểm tra lịch cắt.
+          const roster = await syncSwissRoster(client, stage);
+          if (roster.length < 2) fail(400, "Cần ít nhất 2 người chơi đã đăng ký");
+          validateCutSchedule(
+            normalizeCutSchedule(stage.cut_schedule),
+            Number(stage.max_games),
+            roster.length,
+          );
+        }
+
         const computed = await syncStageTotals(client, stage);
         if (stage.stage_type === "grand_final" && computed.final_decided) {
           fail(400, "Chung kết đã có nhà vô địch");
@@ -586,7 +657,9 @@ tftLobbyRouter.post(
         if (!lobbies) {
           // Ván đầu: thứ tự lúc tạo stage (Vòng điểm random, Chung kết theo hạng Vòng điểm); sau đó snake theo BXH.
           let seedOrder = activeIds;
-          if (!last) {
+          if (!last && stage.stage_type === "swiss") {
+            seedOrder = shuffle(activeIds); // Ván 1 Vòng điểm chia ngẫu nhiên
+          } else if (!last) {
             const { rows } = await client.query(
               `SELECT team_id FROM tft_player_totals WHERE stage_id = $1 AND NOT is_eliminated ORDER BY id`,
               [stageId],

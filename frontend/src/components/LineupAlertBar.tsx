@@ -31,16 +31,16 @@ const LineupAlertBar = () => {
   if (!item) return null;
 
   return (
-    <div className="border-b border-[#2C2B29] bg-[#0B0B0B] text-[#F2F0EB]" role="status">
+    <div className="border-b border-[#352C4A] bg-[#1B1527] text-white" role="status">
       <div className="mx-auto flex min-h-14 w-full max-w-[1440px] items-center gap-3 px-4 md:px-8">
-        <span className="h-2 w-2 shrink-0 bg-[#FF4A3D]" aria-hidden="true" />
+        <span className="h-2 w-2 shrink-0 bg-[#FF2E6E]" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate text-sm font-bold">
           Chốt đội hình ra sân · {item.team_a.tag || item.team_a.name} – {item.team_b.tag || item.team_b.name}
-          <span className="font-normal text-[#9A9893]"> · hạn {formatTime(item.closes_at ?? item.date_scheduled)}</span>
+          <span className="font-normal text-[#A29DB2]"> · hạn {formatTime(item.closes_at ?? item.date_scheduled)}</span>
         </span>
         <Link
           to={item.link}
-          className="inline-flex min-h-11 shrink-0 items-center bg-[#F2F0EB] px-4 text-sm font-extrabold text-[#0B0B0B] no-underline"
+          className="inline-flex min-h-11 shrink-0 items-center bg-[#E6E61E] px-4 text-sm font-extrabold text-[#1B1527] no-underline"
         >
           Chốt ngay
         </Link>

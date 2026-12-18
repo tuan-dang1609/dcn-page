@@ -35,9 +35,9 @@ const RosterPicker = ({ members, selected, captainId, min, max, onChange, disabl
 
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 border-b border-[#2C2B29] pb-2 text-[13px]">
+      <div className="flex items-baseline justify-between gap-3 border-b border-[#352C4A] pb-2 text-[13px]">
         <span className="font-bold">Đội hình thi đấu</span>
-        <span className={`tabular-nums ${countOk ? "text-[#9A9893]" : "text-[#FF4A3D]"}`}>
+        <span className={`tabular-nums ${countOk ? "text-[#A29DB2]" : "text-[#FF2E6E]"}`}>
           {count} / {min}–{max} người
         </span>
       </div>
@@ -46,7 +46,7 @@ const RosterPicker = ({ members, selected, captainId, min, max, onChange, disabl
           const on = isSelected(member.user_id);
           const captain = on && String(captainId) === String(member.user_id);
           return (
-            <li key={member.user_id} className="flex min-h-12 items-center gap-3 border-b border-[#2C2B29]">
+            <li key={member.user_id} className="flex min-h-12 items-center gap-3 border-b border-[#352C4A]">
               <button
                 type="button"
                 disabled={disabled || (!on && count >= max)}
@@ -56,7 +56,7 @@ const RosterPicker = ({ members, selected, captainId, min, max, onChange, disabl
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center border ${
-                    on ? "border-[#F2F0EB] bg-[#F2F0EB] text-[#0B0B0B]" : "border-[#2C2B29]"
+                    on ? "border-[#4A4063] bg-[#E6E61E] text-[#1B1527]" : "border-[#352C4A]"
                   }`}
                   aria-hidden="true"
                 >
@@ -68,7 +68,7 @@ const RosterPicker = ({ members, selected, captainId, min, max, onChange, disabl
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold">{memberName(member)}</span>
-                  <span className="block truncate text-xs text-[#9A9893]">
+                  <span className="block truncate text-xs text-[#A29DB2]">
                     {member.riot_account || "Chưa liên kết Riot"}
                     {member.role !== "member" ? ` · ${ROLE_LABEL[member.role]}` : ""}
                   </span>
@@ -81,9 +81,9 @@ const RosterPicker = ({ members, selected, captainId, min, max, onChange, disabl
                 onClick={() => onChange({ selected, captainId: member.user_id })}
                 className={`min-h-11 shrink-0 px-2.5 text-xs font-bold ${
                   captain
-                    ? "bg-[#F2F0EB] text-[#0B0B0B]"
+                    ? "bg-[#E6E61E] text-[#1B1527]"
                     : on
-                      ? "border border-[#2C2B29] text-[#9A9893] hover:text-[#F2F0EB]"
+                      ? "border border-[#352C4A] text-[#A29DB2] hover:text-white"
                       : "invisible"
                 }`}
               >
@@ -93,7 +93,7 @@ const RosterPicker = ({ members, selected, captainId, min, max, onChange, disabl
           );
         })}
       </ul>
-      {!members.length ? <p className="mt-3 text-sm text-[#9A9893]">Chưa có thành viên.</p> : null}
+      {!members.length ? <p className="mt-3 text-sm text-[#A29DB2]">Chưa có thành viên.</p> : null}
     </div>
   );
 };

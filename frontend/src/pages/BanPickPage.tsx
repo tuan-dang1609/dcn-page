@@ -34,14 +34,14 @@ export default function BanPickPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-[#F2F0EB]">
+    <div className="min-h-screen bg-background text-white">
       <header className={PAGE_FRAME_CLASS}>
-        <div className="flex min-h-16 items-center justify-between gap-4 border-b border-[#F2F0EB]">
+        <div className="flex min-h-16 items-center justify-between gap-4 border-b border-[#4A4063]">
           <Link to="/" className="text-[17px] font-extrabold no-underline">
             Ban/pick
           </Link>
           {s ? (
-            <span className="text-xs text-[#9A9893]">
+            <span className="text-xs text-[#A29DB2]">
               Valorant · {s.format.replace("BO", "Bo")} · {s.turn_time_limit_seconds}s mỗi lượt
             </span>
           ) : null}
@@ -52,13 +52,13 @@ export default function BanPickPage() {
         {room.isLoading && !s ? (
           <PageLoader label="Đang tải ban/pick..." fullScreen={false} />
         ) : room.notCreated ? (
-          <p className="text-sm text-[#9A9893]">Trận này chưa được BTC tạo phòng ban/pick.</p>
+          <p className="text-sm text-[#A29DB2]">Trận này chưa được BTC tạo phòng ban/pick.</p>
         ) : room.error && !s ? (
-          <p className="text-sm text-[#FF4A3D]">{room.error}</p>
+          <p className="text-sm text-[#FF2E6E]">{room.error}</p>
         ) : s ? (
           <>
-            <h1 className="m-0 border-b-2 border-[#F2F0EB] pb-3 text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] md:text-[56px]">
-              {teams.team1.name} <span className="font-normal text-[#9A9893]">–</span>{" "}
+            <h1 className="m-0 border-b-2 border-[#4A4063] pb-3 text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] md:text-[56px]">
+              {teams.team1.name} <span className="font-normal text-[#A29DB2]">–</span>{" "}
               {teams.team2.name}
             </h1>
             <div className="mt-5">

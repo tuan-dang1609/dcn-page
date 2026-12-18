@@ -7,10 +7,14 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { uploadImageToSupabase } from "@/lib/supabaseUpload";
 import { API_BASE } from "@/lib/apiBase";
+import { useAuth } from "@/contexts/AuthContext";
+import { authHref, safeReturnTo } from "@/lib/returnTo";
 
 const SignupPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { login } = useAuth();
+  const rawReturnTo = searchParams.get("returnTo");
   const [username, setUsername] = useState("");
   const [nickname, setNickname] = useState("");
   const [password, setPassword] = useState("");
@@ -23,7 +27,7 @@ const SignupPage = () => {
       return;
     }
 
-    navigate("/login");
+    navigate(authHref("/login", rawReturnTo));
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -73,13 +77,13 @@ const SignupPage = () => {
         description: "Tài khoản đã được tạo.",
       });
 
-      const returnTo = searchParams.get("returnTo");
-      if (returnTo) {
-        navigate(returnTo);
+      // Tạo xong thì đăng nhập luôn rồi quay về trang cũ; lỗi thì sang trang đăng nhập (giữ returnTo).
+      const loggedIn = await login(username.trim(), password);
+      if (loggedIn) {
+        navigate(safeReturnTo(rawReturnTo), { replace: true });
         return;
       }
-
-      navigate(`/login?username=${encodeURIComponent(username.trim())}`);
+      navigate(authHref("/login", rawReturnTo, { username: username.trim() }), { replace: true });
     } catch (error: any) {
       toast({
         title: "Đăng ký thất bại",
@@ -187,7 +191,7 @@ const SignupPage = () => {
 
           <p className="text-centertext-[#EEEEEE] text-xs mt-4">
             Đã có tài khoản?{" "}
-            <Link to="/login" className="text-primary hover:underline">
+            <Link to={authHref("/login", rawReturnTo)} className="text-primary hover:underline">
               Đăng nhập
             </Link>
           </p>

@@ -23,20 +23,25 @@ import {
   TOURNAMENT_SUBTAB_BASE,
   TOURNAMENT_SUBTAB_INACTIVE,
 } from "@/components/tournamentTheme";
+import {
+  buildGameDates,
+  formatGameDate,
+  type TftMilestone,
+} from "@/components/tft/gameSchedule";
 
 /**
  * BXH + lobby TFT theo thể thức Tactician's Crown / TFT Pro Circuit:
  * điểm 8→1 mỗi ván, lobby chia kiểu rắn theo BXH, Chung kết Checkmate 20 điểm.
  */
 
-const ACCENT = "#FF4A3D";
+const ACCENT = "#E6E61E";
 const BTN =
   "inline-flex min-h-11 items-center justify-center border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40";
-const BTN_PRIMARY = `${BTN} border-[#F2F0EB] bg-[#F2F0EB] text-[#0B0B0B] hover:bg-[#F2F0EB]/90`;
-const BTN_GHOST = `${BTN} border-[#F2F0EB] text-[#F2F0EB] hover:bg-[#F2F0EB]/5`;
-const BTN_DANGER = `${BTN} border-[#FF4A3D] text-[#FF4A3D] hover:bg-[#FF4A3D]/10`;
+const BTN_PRIMARY = `${BTN} border-[#4A4063] bg-[#E6E61E] text-[#1B1527] hover:bg-[#E6E61E]/90`;
+const BTN_GHOST = `${BTN} border-[#4A4063] text-white hover:bg-white/5`;
+const BTN_DANGER = `${BTN} border-[#FF2E6E] text-[#FF2E6E] hover:bg-[#FF2E6E]/10`;
 const INPUT =
-  "min-h-11 border border-[#2C2B29] bg-[#0B0B0B] px-3 text-sm text-[#F2F0EB] placeholder:text-[#9A9893] focus:border-[#F2F0EB] focus:outline-none";
+  "min-h-11 border border-[#352C4A] bg-[#1B1527] px-3 text-sm text-white placeholder:text-[#A29DB2] focus:border-[#4A4063] focus:outline-none";
 
 const errorMessage = (error: unknown, fallback: string) =>
   (axios.isAxiosError(error) &&
@@ -44,10 +49,10 @@ const errorMessage = (error: unknown, fallback: string) =>
   fallback;
 
 const placementClass = (placement?: number | null) => {
-  if (!placement) return "text-[#9A9893]";
+  if (!placement) return "text-[#A29DB2]";
   if (placement === 1) return "font-extrabold";
-  if (placement <= 4) return "font-bold text-[#F2F0EB]";
-  return "text-[#9A9893]";
+  if (placement <= 4) return "font-bold text-white";
+  return "text-[#A29DB2]";
 };
 
 const PlacementCell = ({ placement }: { placement?: number | null }) => (
@@ -97,11 +102,11 @@ const PlayerName = ({
       }
     />
     <div className="min-w-0 leading-snug">
-      <span className="block truncate font-bold text-[#F2F0EB]">
+      <span className="block truncate font-bold text-white">
         {player?.name ?? "—"}
       </span>
       {player?.riot_account && size === "md" ? (
-        <span className="block truncate text-[11px] text-[#9A9893]">
+        <span className="block truncate text-[11px] text-[#A29DB2]">
           {player.riot_account}
         </span>
       ) : null}
@@ -111,12 +116,121 @@ const PlayerName = ({
 
 /* ───────── BXH stage ───────── */
 
+/** Cột điểm từng ván: rộng vừa đủ thở; cột đầu có vạch mảnh tách khỏi phần tổng. */
+const gameColClass = (index: number) =>
+  `w-14 px-2 text-center ${index === 0 ? "border-l border-[#352C4A] pl-3" : ""}`;
+
+/** Hàng tiêu đề BXH: hạng, người chơi, điểm, top 1/top 4, rồi mỗi ván một cột kèm ngày đánh. */
+const StandingsHead = ({
+  games,
+  gameDates,
+}: {
+  games: number[];
+  gameDates?: Map<number, string>;
+}) => (
+  <thead>
+    <tr className="label-caps border-b border-[#352C4A] text-[11px] text-[#A29DB2]">
+      <th className="w-10 px-2 py-3 align-bottom text-center md:w-14">#</th>
+      <th className="px-2 py-3 align-bottom text-left">Người chơi</th>
+      <th className="w-14 px-2 py-3 align-bottom text-center">Điểm</th>
+      <th
+        className="hidden w-14 px-2 py-3 align-bottom text-center sm:table-cell"
+        title="Số lần về nhất"
+      >
+        Top 1
+      </th>
+      <th
+        className="hidden w-14 px-2 py-3 align-bottom text-center sm:table-cell"
+        title="Số lần vào top 4"
+      >
+        Top 4
+      </th>
+      {games.map((g, index) => {
+        const date = formatGameDate(gameDates?.get(g));
+        return (
+          <th
+            key={g}
+            className={`${gameColClass(index)} py-3 align-bottom`}
+            title={date ? `Ván ${g} · ${date.full}` : `Điểm ván ${g}`}
+          >
+            <span className="block">V{g}</span>
+            {date ? (
+              <span className="mt-0.5 block whitespace-nowrap text-[10px] tabular-nums text-[#A29DB2]/80">
+                {date.short}
+              </span>
+            ) : null}
+          </th>
+        );
+      })}
+    </tr>
+  </thead>
+);
+
+/**
+ * Trước khi tạo vòng (còn đang mở đăng ký): danh sách người đã đăng ký,
+ * đủ cột cho các ván dự kiến theo Lịch trình, điểm để trống.
+ */
+const PreviewStandingsTable = ({
+  players,
+  gameDates,
+}: {
+  players: TftPlayer[];
+  gameDates: Map<number, string>;
+}) => {
+  const gameCount = Math.max(0, ...gameDates.keys());
+  const games = Array.from({ length: gameCount }, (_, i) => i + 1);
+  return (
+    <div className={`${TOURNAMENT_PANEL_CLASS} overflow-x-auto`}>
+      <table className="w-full min-w-0 border-collapse text-[13px] md:text-sm">
+        <StandingsHead games={games} gameDates={gameDates} />
+        <tbody>
+          {players.length ? (
+            players.map((player) => (
+              <tr key={player.team_id} className="border-b border-[#352C4A]">
+                <td className="px-2 py-2.5 text-center font-bold tabular-nums text-[#A29DB2]">
+                  –
+                </td>
+                <td className="px-2 py-2.5">
+                  <PlayerName player={player} />
+                </td>
+                <td className="px-2 py-2.5 text-center font-display text-base font-bold tabular-nums text-[#E6E61E]">
+                  0
+                </td>
+                <td className="hidden px-2 py-2.5 text-center tabular-nums sm:table-cell">
+                  0
+                </td>
+                <td className="hidden px-2 py-2.5 text-center tabular-nums sm:table-cell">
+                  0
+                </td>
+                {games.map((g, index) => (
+                  <td key={g} className={`${gameColClass(index)} py-2.5`} />
+                ))}
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td
+                colSpan={5 + games.length}
+                className="px-2 py-6 text-center text-sm text-[#A29DB2]"
+              >
+                Chưa có người chơi đăng ký.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
 const StandingsTable = ({
   stage,
   players,
+  gameDates,
 }: {
   stage: TftStage;
   players: Map<number, TftPlayer>;
+  gameDates?: Map<number, string>;
 }) => {
   // Hiện sẵn đủ cột cho mọi ván dự kiến (ván chưa đánh để trống).
   const gameCount = Math.max(
@@ -127,48 +241,19 @@ const StandingsTable = ({
   return (
     <div className={`${TOURNAMENT_PANEL_CLASS} overflow-x-auto`}>
       <table className="w-full min-w-0 border-collapse text-[13px] md:text-sm">
-        <thead>
-          <tr className="border-b-2 border-[#F2F0EB] text-xs text-[#9A9893]">
-            <th className="w-10 px-2 py-2 text-center font-normal md:w-14">
-              #
-            </th>
-            <th className="px-2 py-2 text-left font-normal">Người chơi</th>
-            <th className="w-14 px-2 py-2 text-center font-normal">Điểm</th>
-            <th
-              className="hidden w-14 px-2 py-2 text-center font-normal sm:table-cell"
-              title="Số lần về nhất"
-            >
-              Top 1
-            </th>
-            <th
-              className="hidden w-14 px-2 py-2 text-center font-normal sm:table-cell"
-              title="Số lần vào top 4"
-            >
-              Top 4
-            </th>
-            {games.map((g) => (
-              <th
-                key={g}
-                className="w-10 px-1 py-2 text-center font-normal"
-                title={`Điểm ván ${g}`}
-              >
-                V{g}
-              </th>
-            ))}
-          </tr>
-        </thead>
+        <StandingsHead games={games} gameDates={gameDates} />
         <tbody>
           {stage.standings.map((row) => {
             const player = players.get(row.team_id);
             return (
               <tr
                 key={row.team_id}
-                className={`border-b border-[#2C2B29] ${row.is_eliminated ? "opacity-45" : ""} ${
-                  row.is_champion ? "bg-[#FF4A3D]/10" : ""
+                className={`border-b border-[#352C4A] ${row.is_eliminated ? "opacity-45" : ""} ${
+                  row.is_champion ? "bg-[#E6E61E]/10" : ""
                 }`}
               >
                 <td className="px-2 py-2.5 text-center font-bold tabular-nums">
-                  {row.is_champion ? "🏆" : row.rank}
+                  {row.is_champion ? "🏆" : (row.rank ?? "–")}
                 </td>
                 <td className="px-2 py-2.5">
                   <div className="flex min-w-0 items-center gap-2">
@@ -185,13 +270,13 @@ const StandingsTable = ({
                       </span>
                     ) : null}
                     {row.is_eliminated ? (
-                      <span className="shrink-0 border border-[#2C2B29] px-1.5 py-0.5 text-[10px] text-[#9A9893]">
+                      <span className="shrink-0 border border-[#352C4A] px-1.5 py-0.5 text-[10px] text-[#A29DB2]">
                         Loại
                       </span>
                     ) : null}
                   </div>
                 </td>
-                <td className="px-2 py-2.5 text-center text-base font-extrabold tabular-nums">
+                <td className="px-2 py-2.5 text-center font-display text-base font-bold tabular-nums text-[#E6E61E]">
                   {row.total_points}
                 </td>
                 <td className="hidden px-2 py-2.5 text-center tabular-nums sm:table-cell">
@@ -200,11 +285,8 @@ const StandingsTable = ({
                 <td className="hidden px-2 py-2.5 text-center tabular-nums sm:table-cell">
                   {row.top4}
                 </td>
-                {games.map((g) => (
-                  <td
-                    key={g}
-                    className="px-1 py-2.5 text-center"
-                  >
+                {games.map((g, index) => (
+                  <td key={g} className={`${gameColClass(index)} py-2.5`}>
                     <GamePointsCell
                       placement={row.placements[String(g)]}
                       pointsTable={stage.placement_points}
@@ -305,7 +387,7 @@ const LobbyCard = ({
         className={`${TOURNAMENT_PANEL_TITLE_CLASS} flex items-center justify-between gap-2`}
       >
         <span>Lobby {String.fromCharCode(64 + lobby.lobby_no)}</span>
-        <span className="text-[11px] font-normal text-[#9A9893]">
+        <span className="text-[11px] font-normal text-[#A29DB2]">
           {done ? "Đã có kết quả" : "Đang chờ"}
           {lobby.external_match_id ? ` · ${lobby.external_match_id}` : ""}
         </span>
@@ -314,7 +396,7 @@ const LobbyCard = ({
         {sortedSeats.map((seat) => (
           <li
             key={seat.team_id}
-            className="flex min-h-11 items-center gap-2 border-b border-[#2C2B29] px-3 py-1.5 last:border-b-0"
+            className="flex min-h-11 items-center gap-2 border-b border-[#352C4A] px-3 py-1.5 last:border-b-0"
           >
             <div className="min-w-0 flex-1">
               <PlayerName player={players.get(seat.team_id)} size="sm" />
@@ -340,7 +422,7 @@ const LobbyCard = ({
                 <span className="w-8 text-center text-sm">
                   <PlacementCell placement={seat.placement} />
                 </span>
-                <span className="w-12 text-right text-xs tabular-nums text-[#9A9893]">
+                <span className="w-12 text-right text-xs tabular-nums text-[#A29DB2]">
                   {seat.placement ? `+${seat.points}` : ""}
                 </span>
               </>
@@ -349,7 +431,7 @@ const LobbyCard = ({
         ))}
       </ul>
       {canEdit ? (
-        <div className="space-y-2 border-t border-[#2C2B29] p-3">
+        <div className="space-y-2 border-t border-[#352C4A] p-3">
           <div className="flex gap-2">
             <input
               className={`${INPUT} min-w-0 flex-1`}
@@ -418,10 +500,10 @@ const RoundBlock = ({
   onDelete: () => void;
 }) => (
   <section className="space-y-2">
-    <div className="flex items-center justify-between gap-2 border-b border-[#F2F0EB] pb-1">
+    <div className="flex items-center justify-between gap-2 border-b border-[#4A4063] pb-1">
       <h4 className="text-sm font-bold">
         Ván {round.round_index}
-        <span className="ml-2 text-xs font-normal text-[#9A9893]">
+        <span className="ml-2 text-xs font-normal text-[#A29DB2]">
           {round.lobbies.length} lobby ·{" "}
           {round.status === "completed" ? "xong" : "đang đấu"}
         </span>
@@ -429,7 +511,7 @@ const RoundBlock = ({
       {canDelete ? (
         <button
           type="button"
-          className="min-h-11 px-2 text-xs text-[#FF4A3D] hover:underline"
+          className="min-h-11 px-2 text-xs text-[#FF2E6E] hover:underline"
           onClick={onDelete}
         >
           Xoá ván
@@ -485,11 +567,11 @@ const CutScheduleEditor = ({
     onChange(value.map((c, i) => (i === index ? { ...c, ...patch } : c)));
   return (
     <div className="space-y-2">
-      <p className="text-xs text-[#9A9893]">
+      <p className="text-xs text-[#A29DB2]">
         Lịch cắt (tự loại khi ván đó nhập đủ kết quả)
       </p>
       {value.length === 0 ? (
-        <p className="text-xs text-[#9A9893]">
+        <p className="text-xs text-[#A29DB2]">
           Không cắt — mọi người đánh đủ số ván.
         </p>
       ) : null}
@@ -501,7 +583,7 @@ const CutScheduleEditor = ({
             key={index}
             className="flex flex-wrap items-center gap-2 text-sm"
           >
-            <span className="text-[#9A9893]">Sau ván</span>
+            <span className="text-[#A29DB2]">Sau ván</span>
             <input
               type="number"
               min={1}
@@ -511,7 +593,7 @@ const CutScheduleEditor = ({
               onChange={(e) => update(index, { after_game: e.target.value })}
               aria-label="Sau ván"
             />
-            <span className="text-[#9A9893]">giữ lại</span>
+            <span className="text-[#A29DB2]">giữ lại</span>
             <input
               type="number"
               min={2}
@@ -521,13 +603,13 @@ const CutScheduleEditor = ({
               onChange={(e) => update(index, { keep: e.target.value })}
               aria-label="Số người giữ lại"
             />
-            <span className="text-[#9A9893]">người</span>
+            <span className="text-[#A29DB2]">người</span>
             {locked ? (
-              <span className="text-[11px] text-[#9A9893]">đã qua</span>
+              <span className="text-[11px] text-[#A29DB2]">đã qua</span>
             ) : (
               <button
                 type="button"
-                className="min-h-11 px-2 text-xs text-[#FF4A3D] hover:underline"
+                className="min-h-11 px-2 text-xs text-[#FF2E6E] hover:underline"
                 onClick={() => onChange(value.filter((_, i) => i !== index))}
               >
                 Bỏ
@@ -577,11 +659,11 @@ const StageSettings = ({
   );
   return (
     <div className={`${TOURNAMENT_PANEL_CLASS} space-y-3 p-3`}>
-      <p className="text-xs font-bold tracking-wider text-[#9A9893]">
+      <p className="text-xs font-bold tracking-wider text-[#A29DB2]">
         CẤU HÌNH VÒNG
       </p>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs text-[#9A9893]">
+        <label className="text-xs text-[#A29DB2]">
           Số ván (≥ {stage.rounds.length})
           <input
             type="number"
@@ -592,7 +674,7 @@ const StageSettings = ({
           />
         </label>
         {isSwiss ? (
-          <label className="text-xs text-[#9A9893]">
+          <label className="text-xs text-[#A29DB2]">
             Đổi lobby sau mỗi
             <input
               type="number"
@@ -677,7 +759,7 @@ const StageControls = ({
 
   return (
     <div className={`${TOURNAMENT_PANEL_CLASS} space-y-3 p-3`}>
-      <p className="text-xs font-bold tracking-wider text-[#9A9893]">
+      <p className="text-xs font-bold tracking-wider text-[#A29DB2]">
         ĐIỀU KHIỂN BTC
       </p>
       <div className="flex flex-wrap gap-2">
@@ -783,13 +865,12 @@ const SetupPanel = ({
     <div className={`${TOURNAMENT_PANEL_CLASS} space-y-3 p-4`}>
       <p className="text-sm font-bold">Thiết lập vòng lobby TFT</p>
       <p className={TOURNAMENT_PAGE_HINT_CLASS}>
-        {entrants} người chơi (ưu tiên người đã check-in) ·{" "}
-        {Math.max(1, Math.ceil(entrants / 8))} lobby. Thể thức theo Tactician's
-        Crown: Vòng điểm (8→1 điểm, cắt dần) rồi chọn tối đa 8 người vào Chung
-        kết Checkmate 20 điểm.
+        Hiện có {entrants} người chơi · {Math.max(1, Math.ceil(entrants / 8))}{" "}
+        lobby. Tạo trước được: danh sách người chơi tự cập nhật theo đăng ký,
+        chỉ chốt khi bấm Tạo ván 1.
       </p>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs text-[#9A9893]">
+        <label className="text-xs text-[#A29DB2]">
           Số ván vòng điểm
           <input
             type="number"
@@ -799,7 +880,7 @@ const SetupPanel = ({
             onChange={(e) => setGames(e.target.value)}
           />
         </label>
-        <label className="text-xs text-[#9A9893]">
+        <label className="text-xs text-[#A29DB2]">
           Đổi lobby sau mỗi
           <input
             type="number"
@@ -824,7 +905,6 @@ const SetupPanel = ({
         <button
           type="button"
           className={BTN_PRIMARY}
-          disabled={entrants < 2}
           onClick={() =>
             onAction(
               () =>
@@ -871,7 +951,7 @@ const SetupPanel = ({
 const ScoreControlLink = ({ href }: { href: string }) => (
   <Link
     to={href}
-    className="flex min-h-11 items-center justify-between gap-2 border border-[#F2F0EB] px-3 text-sm font-semibold hover:bg-[#F2F0EB]/5"
+    className="flex min-h-11 items-center justify-between gap-2 border border-[#4A4063] px-3 text-sm font-semibold hover:bg-white/5"
   >
     <span>Nhập điểm &amp; điều khiển vòng TFT</span>
     <span aria-hidden>Score Control →</span>
@@ -914,7 +994,7 @@ const FinalPicker = ({
   return (
     <div className={`${TOURNAMENT_PANEL_CLASS} space-y-3 p-3`}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-bold tracking-wider text-[#9A9893]">
+        <p className="text-xs font-bold tracking-wider text-[#A29DB2]">
           CHỌN NGƯỜI VÀO CHUNG KẾT
         </p>
         <span className="text-sm font-bold tabular-nums">
@@ -925,34 +1005,34 @@ const FinalPicker = ({
         Mặc định là top {FINAL_SIZE} Vòng điểm. Bỏ chọn người vắng mặt rồi chọn
         người kế tiếp thay vào. Hạt giống chung kết xếp theo thứ hạng Vòng điểm.
       </p>
-      <ul className="max-h-[420px] overflow-y-auto border-t border-[#2C2B29]">
+      <ul className="max-h-[420px] overflow-y-auto border-t border-[#352C4A]">
         {stage.standings.map((row) => {
           const checked = picked.includes(row.team_id);
           const full = !checked && picked.length >= FINAL_SIZE;
           return (
-            <li key={row.team_id} className="border-b border-[#2C2B29]">
+            <li key={row.team_id} className="border-b border-[#352C4A]">
               <label
                 className={`flex min-h-11 cursor-pointer items-center gap-3 px-2 py-1.5 ${
                   full
                     ? "cursor-not-allowed opacity-40"
-                    : "hover:bg-[#F2F0EB]/5"
+                    : "hover:bg-white/5"
                 }`}
               >
                 <input
                   type="checkbox"
-                  className="h-5 w-5 shrink-0 accent-[#FF4A3D]"
+                  className="h-5 w-5 shrink-0 accent-[#E6E61E]"
                   checked={checked}
                   disabled={full}
                   onChange={() => toggle(row.team_id)}
                 />
-                <span className="w-6 shrink-0 text-center text-xs tabular-nums text-[#9A9893]">
+                <span className="w-6 shrink-0 text-center text-xs tabular-nums text-[#A29DB2]">
                   {row.rank}
                 </span>
                 <div className="min-w-0 flex-1">
                   <PlayerName player={players.get(row.team_id)} size="sm" />
                 </div>
                 {row.is_eliminated ? (
-                  <span className="text-[10px] text-[#9A9893]">Đã loại</span>
+                  <span className="text-[10px] text-[#A29DB2]">Đã loại</span>
                 ) : null}
                 <span className="w-10 text-right text-sm font-bold tabular-nums">
                   {row.total_points}
@@ -995,11 +1075,14 @@ const TftLobbyBoard = ({
   tournamentId,
   fallback,
   manage = false,
+  milestones,
 }: {
   tournamentId?: number | string;
   fallback: ReactNode;
   /** true = trang Score Control (nhập điểm, điều khiển vòng); false = chỉ xem. */
   manage?: boolean;
+  /** Lịch trình giải — để hiện ngày đánh dưới mỗi cột ván. */
+  milestones?: TftMilestone[] | null;
 }) => {
   const { token } = useAuth();
   const queryClient = useQueryClient();
@@ -1027,6 +1110,14 @@ const TftLobbyBoard = ({
     stages.find((s) => String(s.id) === activeStageId) ??
     stages[stages.length - 1] ??
     null;
+  const swissDates = useMemo(
+    () => buildGameDates(milestones, "swiss"),
+    [milestones],
+  );
+  const finalDates = useMemo(
+    () => buildGameDates(milestones, "grand_final"),
+    [milestones],
+  );
 
   const reload = async () => {
     await refetch();
@@ -1070,7 +1161,7 @@ const TftLobbyBoard = ({
             onAction={onAction}
           />
         ) : null}
-        {fallback}
+        <PreviewStandingsTable players={data.players ?? []} gameDates={swissDates} />
       </div>
     );
   }
@@ -1109,7 +1200,7 @@ const TftLobbyBoard = ({
 
       {stage ? (
         <>
-          <header className="border-t-2 border-[#F2F0EB] pt-2">
+          <header className="border-t-2 border-[#4A4063] pt-2">
             <h3 className="text-lg font-extrabold">{stage.name}</h3>
           </header>
 
@@ -1133,7 +1224,11 @@ const TftLobbyBoard = ({
             </div>
           ) : null}
 
-          <StandingsTable stage={stage} players={players} />
+          <StandingsTable
+            stage={stage}
+            players={players}
+            gameDates={stage.stage_type === "grand_final" ? finalDates : swissDates}
+          />
 
           {canManage ? (
             <StageControls

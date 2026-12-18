@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { authHref } from "@/lib/returnTo";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
@@ -51,14 +52,15 @@ type Props = {
   tournamentId?: number | string;
 };
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
 const PRIMARY_BTN =
-  "inline-flex min-h-11 items-center justify-center bg-[#F2F0EB] px-5 text-sm font-extrabold text-[#0B0B0B] disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center bg-[#E6E61E] px-5 text-sm font-extrabold text-[#1B1527] disabled:opacity-50";
 const GHOST_BTN = `inline-flex min-h-11 items-center justify-center border ${RULE} px-4 text-sm font-bold disabled:opacity-50`;
-const INPUT = `min-h-11 w-full border ${RULE} bg-transparent px-3 text-sm outline-none focus:border-[#F2F0EB]`;
+const INPUT = `min-h-11 w-full rounded-lg border ${RULE} bg-[#231C33] px-3 text-sm outline-none focus:border-[#E6E61E]`;
 
 const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => {
+  const location = useLocation();
   const { user, token } = useAuth();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<Mode>("org");
@@ -141,12 +143,13 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
   };
 
   const tournament = options?.tournament;
+  const loginLink = authHref("/login", `${location.pathname}${location.search}`);
 
   const body = (() => {
     if (!user) {
       return (
         <p className={`text-sm ${GREY}`}>
-          <Link to="/login" className="font-bold text-[#F2F0EB] underline underline-offset-4">
+          <Link to={loginLink} className="font-bold text-white underline underline-offset-4">
             Đăng nhập
           </Link>{" "}
           để đăng ký.
@@ -156,7 +159,7 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
     if (optionsQuery.isLoading || (myRegistration && entryQuery.isLoading)) {
       return <p className={`text-sm ${GREY}`}>Đang tải…</p>;
     }
-    if (!tournament) return <p className="text-sm text-[#FF4A3D]">Không tải được thông tin giải.</p>;
+    if (!tournament) return <p className="text-sm text-[#FF2E6E]">Không tải được thông tin giải.</p>;
 
     // ── Đã có đội trong giải ──
     if (entry) {
@@ -165,9 +168,9 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
       const captain = entry.roster.find((player) => String(player.user_id) === String(entry.captain_user_id));
       return (
         <div className="grid gap-5">
-          <div className="flex items-center gap-3 border-b-2 border-[#F2F0EB] pb-3">
+          <div className="flex items-center gap-3 border-b-2 border-[#4A4063] pb-3">
             {entry.team.logo_url ? (
-              <img src={entry.team.logo_url} alt="" className="h-11 w-11 border border-[#2C2B29] object-cover" />
+              <img src={entry.team.logo_url} alt="" className="h-11 w-11 border border-[#352C4A] object-cover" />
             ) : (
               <span className={`flex h-11 w-11 items-center justify-center border ${RULE} text-xs font-extrabold ${GREY}`}>
                 {entry.team.short_name}
@@ -226,7 +229,7 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
                 <button
                   type="button"
                   disabled={busy || !entry.is_open}
-                  className="min-h-11 px-1 text-sm font-bold text-[#FF4A3D] disabled:opacity-50"
+                  className="min-h-11 px-1 text-sm font-bold text-[#FF2E6E] disabled:opacity-50"
                   onClick={() => {
                     if (!window.confirm(isSquad ? "Rút đăng ký? Đội lẻ sẽ bị xoá." : "Rút đăng ký org khỏi giải?")) return;
                     void run(() => withdrawRegistration(entry.id, token!), "Đã rút đăng ký");
@@ -291,7 +294,7 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
                 type="button"
                 aria-pressed={mode === value}
                 onClick={() => setMode(value)}
-                className={`min-h-11 px-1 text-sm font-bold ${mode === value ? "bg-[#F2F0EB] text-[#0B0B0B]" : ""}`}
+                className={`min-h-11 px-1 text-sm font-bold ${mode === value ? "bg-[#E6E61E] text-[#1B1527]" : ""}`}
               >
                 {value === "org" ? `Org ${org!.short_name}` : MODE_LABEL[value]}
               </button>
@@ -304,7 +307,7 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
         {mode === "org" && canOrg ? (
           <>
             <p className={`m-0 text-sm ${GREY}`}>
-              Đăng ký dưới tên <strong className="text-[#F2F0EB]">{org!.name}</strong>. Chọn người thi đấu và đội trưởng — đội
+              Đăng ký dưới tên <strong className="text-white">{org!.name}</strong>. Chọn người thi đấu và đội trưởng — đội
               trưởng ban/pick và check-in cho giải này.
             </p>
             <RosterPicker
@@ -397,7 +400,7 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
               {org
                 ? `Chỉ sáng lập / lead của ${org.name} mới đăng ký được — nhờ họ đưa bạn vào đội hình.`
                 : "Bạn chưa ở org nào."}{" "}
-              <Link to="/orgs" className="font-bold text-[#F2F0EB] underline underline-offset-4">
+              <Link to="/orgs" className="font-bold text-white underline underline-offset-4">
                 Xem các org
               </Link>
             </p>
@@ -415,7 +418,7 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[calc(100vw-1rem)] max-w-lg overflow-y-auto rounded-none border-[#2C2B29] bg-[#0B0B0B] px-4 py-5 text-[#F2F0EB] sm:px-6">
+      <DialogContent className="max-h-[90vh] w-[calc(100vw-1rem)] max-w-lg overflow-y-auto rounded-none border-[#352C4A] bg-[#1B1527] px-4 py-5 text-white sm:px-6">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold">Đăng ký giải</DialogTitle>
           <DialogDescription className={GREY}>
@@ -425,7 +428,7 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
           </DialogDescription>
         </DialogHeader>
         {body}
-        {error ? <p className="m-0 text-sm text-[#FF4A3D]">{error}</p> : null}
+        {error ? <p className="m-0 text-sm text-[#FF2E6E]">{error}</p> : null}
       </DialogContent>
     </Dialog>
   );

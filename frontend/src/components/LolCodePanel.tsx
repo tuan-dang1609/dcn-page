@@ -11,8 +11,8 @@ import { createLolMatchCode, getLolMatchCodes } from "@/api/lolTournament";
  * Người thi đấu / quản lý 2 đội / BTC thấy mã; người khác chỉ thấy trạng thái.
  */
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
 
 const STATUS_LABEL = { open: "Đang chờ đấu", played: "Đã có kết quả", review: "BTC đang xem lại" } as const;
 
@@ -52,13 +52,13 @@ const LolCodePanel = ({ matchId }: { matchId: number | null }) => {
   const openCode = data.codes.find((item) => item.status === "open");
 
   return (
-    <section className="mx-auto w-full max-w-[1440px] px-4 py-6 text-[#F2F0EB] md:px-8" aria-labelledby="lol-code-title">
+    <section className="mx-auto w-full max-w-[1440px] px-4 py-6 text-white md:px-8" aria-labelledby="lol-code-title">
       <div className={`border ${RULE} px-4 py-4 md:px-5`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="lol-code-title" className="m-0 text-lg font-extrabold">
             Mã phòng giải đấu
           </h2>
-          {data.mode === "stub" ? <span className="text-xs font-bold text-[#FF4A3D]">Chế độ thử (stub) — không vào được phòng thật</span> : null}
+          {data.mode === "stub" ? <span className="text-xs font-bold text-[#FF2E6E]">Chế độ thử (stub) — không vào được phòng thật</span> : null}
         </div>
         <p className={`m-0 mt-1 text-sm ${GREY}`}>
           Dán mã trong LMHT: Chơi → biểu tượng chiếc cúp (mã giải đấu). Chỉ người đã chốt ra sân vào được phòng; kết quả
@@ -76,7 +76,7 @@ const LolCodePanel = ({ matchId }: { matchId: number | null }) => {
               {item.code ? (
                 <code
                   className={`min-w-0 flex-1 break-all text-sm font-bold ${
-                    item.status === "open" ? "text-[#F2F0EB]" : `${GREY} line-through`
+                    item.status === "open" ? "text-white" : `${GREY} line-through`
                   }`}
                 >
                   {item.code}
@@ -84,20 +84,20 @@ const LolCodePanel = ({ matchId }: { matchId: number | null }) => {
               ) : (
                 <span className={`min-w-0 flex-1 text-sm ${GREY}`}>—</span>
               )}
-              <span className={`shrink-0 text-xs font-bold ${item.status === "review" ? "text-[#FF4A3D]" : GREY}`}>
+              <span className={`shrink-0 text-xs font-bold ${item.status === "review" ? "text-[#FF2E6E]" : GREY}`}>
                 {STATUS_LABEL[item.status] ?? item.status}
               </span>
               {item.code && item.status === "open" ? (
                 <button
                   type="button"
                   onClick={() => void copy(item.code!)}
-                  className="inline-flex min-h-11 shrink-0 items-center bg-[#F2F0EB] px-4 text-sm font-extrabold text-[#0B0B0B]"
+                  className="inline-flex min-h-11 shrink-0 items-center bg-[#E6E61E] px-4 text-sm font-extrabold text-[#1B1527]"
                 >
                   Sao chép
                 </button>
               ) : null}
               {item.status === "open" && item.missing_user_ids.length && data.can_view ? (
-                <p className="m-0 w-full text-xs text-[#FF4A3D]">
+                <p className="m-0 w-full text-xs text-[#FF2E6E]">
                   {item.missing_user_ids.length} người thi đấu chưa liên kết tài khoản LMHT — không vào được phòng. Liên kết
                   Riot ID rồi báo BTC tạo lại mã.
                 </p>

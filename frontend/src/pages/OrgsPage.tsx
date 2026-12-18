@@ -14,9 +14,9 @@ import GroupsHeader from "@/components/groups/GroupsHeader";
  * Org thi series và giải lẻ dưới chung tên/logo; 1 người tối đa 1 org.
  */
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
-const INPUT = `min-h-11 w-full border ${RULE} bg-transparent px-3 text-sm outline-none focus:border-[#F2F0EB]`;
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
+const INPUT = `min-h-11 w-full rounded-lg border ${RULE} bg-[#231C33] px-3 text-sm outline-none focus:border-[#E6E61E]`;
 
 const CreateOrgForm = ({ onCreated }: { onCreated: (id: number | string) => void }) => {
   const { token, refreshUser } = useAuth();
@@ -64,13 +64,13 @@ const CreateOrgForm = ({ onCreated }: { onCreated: (id: number | string) => void
         />
         {logo ? `Logo: ${logo.name}` : "Chọn logo (không bắt buộc)"}
       </label>
-      {error ? <p className="m-0 text-sm text-[#FF4A3D]">{error}</p> : null}
+      {error ? <p className="m-0 text-sm text-[#FF2E6E]">{error}</p> : null}
       <div>
         <button
           type="button"
           disabled={busy || name.trim().length < 2 || tag.trim().length < 2}
           onClick={() => void submit()}
-          className="inline-flex min-h-11 items-center bg-[#F2F0EB] px-5 text-sm font-extrabold text-[#0B0B0B] disabled:opacity-50"
+          className="inline-flex min-h-11 items-center bg-[#E6E61E] px-5 text-sm font-extrabold text-[#1B1527] disabled:opacity-50"
         >
           {busy ? "Đang tạo…" : "Lập org"}
         </button>
@@ -97,10 +97,10 @@ const OrgsPage = () => {
   const myOrg = mineQuery.data?.orgs?.[0];
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-[#F2F0EB]">
+    <div className="min-h-screen bg-[#1B1527] text-white">
       <GroupsHeader />
       <main className={`${PAGE_FRAME_CLASS} pb-16 pt-8`}>
-        <h1 className="m-0 text-[40px] font-extrabold leading-[1.05] tracking-[-0.035em] md:text-[64px]">Org</h1>
+        <h1 className="font-display m-0 text-[40px] font-bold uppercase leading-[1.05] md:text-[58px]">Tổ chức</h1>
         <p className={`mt-2 max-w-2xl text-sm ${GREY}`}>
           Org thi đấu series và giải lẻ dưới chung tên. Mỗi người thuộc tối đa một org; sáng lập / lead chọn đội hình và
           đội trưởng cho từng giải.
@@ -108,12 +108,12 @@ const OrgsPage = () => {
 
         {/* Org của tôi */}
         {user ? (
-          <section className="mt-8 border-t-2 border-[#F2F0EB] pt-3">
-            <h2 className="m-0 text-[15px] font-extrabold">Org của bạn</h2>
+          <section className="mt-8 rounded-xl border border-[#352C4A] bg-[#231C33] p-5">
+            <h2 className="label-caps m-0 text-sm text-[#A29DB2]">Org của bạn</h2>
             {myOrg ? (
               <Link
                 to={`/orgs/${myOrg.id}`}
-                className={`mt-3 flex min-h-16 items-center gap-3 border-b ${RULE} pb-3 no-underline hover:opacity-80`}
+                className={`mt-3 flex min-h-16 items-center gap-3 no-underline hover:opacity-80`}
               >
                 <GroupLogo group={myOrg} size={48} />
                 <span className="min-w-0 flex-1">
@@ -122,7 +122,7 @@ const OrgsPage = () => {
                     {myOrg.short_name} · {ROLE_LABEL[myOrg.role]}
                   </span>
                 </span>
-                <span className="text-sm font-bold">Quản lý →</span>
+                <span className="font-display text-sm font-bold uppercase text-[#E6E61E]">Quản lý →</span>
               </Link>
             ) : showCreate ? (
               <div className="mt-3">
@@ -134,7 +134,7 @@ const OrgsPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreate(true)}
-                  className={`inline-flex min-h-11 items-center border ${RULE} px-4 text-sm font-bold`}
+                  className={`font-display inline-flex min-h-11 items-center rounded-lg bg-[#E6E61E] px-4 text-sm font-bold uppercase text-[#1B1527]`}
                 >
                   Lập org mới
                 </button>
@@ -145,8 +145,8 @@ const OrgsPage = () => {
 
         {/* Danh sách */}
         <section className="mt-10">
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-[#F2F0EB] pb-2">
-            <h2 className="m-0 text-[15px] font-extrabold">Tất cả org</h2>
+          <div className="flex flex-wrap items-end justify-between gap-3 pb-4">
+            <h2 className="label-caps m-0 text-sm text-[#A29DB2]">Tất cả org</h2>
             <input
               className={`${INPUT} max-w-xs`}
               placeholder="Tìm theo tên / tag"
@@ -155,12 +155,12 @@ const OrgsPage = () => {
             />
           </div>
           {orgsQuery.isLoading ? <p className={`mt-4 text-sm ${GREY}`}>Đang tải…</p> : null}
-          <ul className="m-0 grid list-none p-0 md:grid-cols-2 md:gap-x-8">
+          <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
             {(orgsQuery.data ?? []).map((org) => (
               <li key={org.id}>
                 <Link
                   to={`/orgs/${org.id}`}
-                  className={`flex min-h-16 items-center gap-3 border-b ${RULE} py-2 no-underline hover:bg-[#151514]`}
+                  className={`flex min-h-[72px] items-center gap-3 rounded-xl border border-[#352C4A] bg-[#231C33] px-4 py-3 no-underline transition-colors hover:border-[#E6E61E]`}
                 >
                   <GroupLogo group={org} size={40} />
                   <span className="min-w-0 flex-1">

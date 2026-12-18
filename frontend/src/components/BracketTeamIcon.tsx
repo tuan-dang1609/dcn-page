@@ -31,7 +31,7 @@ export const BracketTeamIcon = ({ teamId, logoUrl, name }: BracketTeamIconProps)
   if (failedSrc === src) {
     const initial = String(name ?? "").trim().charAt(0).toLocaleUpperCase("vi-VN") || "?";
     return (
-      <span className={`${BRACKET_TEAM_ICON_CLASS} text-[10px] font-extrabold text-[#9A9893]`}>
+      <span className={`${BRACKET_TEAM_ICON_CLASS} text-[10px] font-extrabold text-[#A29DB2]`}>
         {initial}
       </span>
     );

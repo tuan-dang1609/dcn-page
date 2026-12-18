@@ -97,7 +97,7 @@ const UserMenu = () => {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="relative h-10 gap-2 rounded-none border border-neutral-600 bg-[#141414] px-2.5 hover:bg-[#1c1c1c] hover:text-white"
+          className="relative h-10 gap-2 rounded-none border border-neutral-600 bg-[#231C33] px-2.5 hover:bg-[#1c1c1c] hover:text-white"
           title="Tài khoản"
         >
           <Avatar className="h-7 w-7 rounded-none">
@@ -115,7 +115,7 @@ const UserMenu = () => {
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56 rounded-none border-neutral-700 bg-[#141414]" align="end" forceMount>
+      <DropdownMenuContent className="w-56 rounded-none border-neutral-700 bg-[#231C33]" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-bold leading-none text-white">{displayName}</p>

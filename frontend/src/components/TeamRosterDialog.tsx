@@ -244,7 +244,7 @@ const TeamRosterDialog = ({
       >
         <DialogTitle className="sr-only">{dialogTitle}</DialogTitle>
 
-        <div className="z-20 shrink-0 border-b border-neutral-700 bg-[#141414] px-3 py-3.5 pr-11 sm:px-5 sm:py-4 sm:pr-12">
+        <div className="z-20 shrink-0 border-b border-neutral-700 bg-[#231C33] px-3 py-3.5 pr-11 sm:px-5 sm:py-4 sm:pr-12">
           <div className="flex items-center gap-3 sm:gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden sm:h-14 sm:w-14">
               <img
@@ -286,7 +286,7 @@ const TeamRosterDialog = ({
                   showRiotId={showRiotId}
                 />
               ) : (
-                <div className="border border-dashed border-neutral-700 bg-[#111111] px-4 py-8 text-center text-sm text-neutral-400">
+                <div className="border border-dashed border-neutral-700 bg-[#231C33] px-4 py-8 text-center text-sm text-neutral-400">
                   Đội chưa có thành viên.
                 </div>
               )}
@@ -295,7 +295,7 @@ const TeamRosterDialog = ({
         </div>
 
         {open && !isLoading && !isError ? (
-          <div className="z-20 shrink-0 border-t border-neutral-700 bg-[#141414] px-3 py-3 sm:px-5">
+          <div className="z-20 shrink-0 border-t border-neutral-700 bg-[#231C33] px-3 py-3 sm:px-5">
             <div className="flex justify-end">
               <Button
                 variant="outline"
