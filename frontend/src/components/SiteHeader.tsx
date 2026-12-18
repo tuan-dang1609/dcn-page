@@ -1,4 +1,5 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { authHref } from "@/lib/returnTo";
 import { useAuth } from "@/contexts/AuthContext";
 import { PAGE_FRAME_CLASS } from "@/components/TournamentMasthead";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,6 +27,8 @@ const NAV_LINK =
  */
 const SiteHeader = ({ seriesSlug }: SiteHeaderProps = {}) => {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const here = `${location.pathname}${location.search}`;
   const tournamentsSlug = seriesSlug === undefined ? DEFAULT_SERIES_SLUG : seriesSlug;
   const links = [
     ...(tournamentsSlug ? [{ to: `/series/${tournamentsSlug}`, label: "Giải đấu" }] : []),
@@ -90,13 +93,13 @@ const SiteHeader = ({ seriesSlug }: SiteHeaderProps = {}) => {
           ) : (
             <>
               <Link
-                to="/login"
+                to={authHref("/login", here)}
                 className="font-display flex h-11 items-center rounded-lg border border-[#E6E61E]/60 px-4 text-sm font-bold uppercase tracking-[0.04em] text-[#E6E61E] no-underline transition-colors hover:bg-[#E6E61E]/10 hover:text-[#E6E61E]"
               >
                 Đăng nhập
               </Link>
               <Link
-                to="/register"
+                to={authHref("/register", here)}
                 className="font-display flex h-11 items-center rounded-lg bg-[#E6E61E] px-4 text-sm font-bold uppercase tracking-[0.04em] text-[#1B1527] no-underline transition-colors hover:bg-[#E6E61E]/90 hover:text-[#1B1527]"
               >
                 Đăng ký

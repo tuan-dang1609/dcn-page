@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { authHref } from "@/lib/returnTo";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
@@ -59,6 +60,7 @@ const GHOST_BTN = `inline-flex min-h-11 items-center justify-center border ${RUL
 const INPUT = `min-h-11 w-full rounded-lg border ${RULE} bg-[#231C33] px-3 text-sm outline-none focus:border-[#E6E61E]`;
 
 const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => {
+  const location = useLocation();
   const { user, token } = useAuth();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<Mode>("org");
@@ -141,12 +143,13 @@ const TeamRegistrationDialog = ({ open, onOpenChange, tournamentId }: Props) => 
   };
 
   const tournament = options?.tournament;
+  const loginLink = authHref("/login", `${location.pathname}${location.search}`);
 
   const body = (() => {
     if (!user) {
       return (
         <p className={`text-sm ${GREY}`}>
-          <Link to="/login" className="font-bold text-white underline underline-offset-4">
+          <Link to={loginLink} className="font-bold text-white underline underline-offset-4">
             Đăng nhập
           </Link>{" "}
           để đăng ký.
