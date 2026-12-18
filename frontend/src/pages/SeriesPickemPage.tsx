@@ -23,7 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSeriesById } from "@/hooks/useSeriesById";
 import { useToast } from "@/hooks/use-toast";
-import UserMenu from "@/components/UserMenu";
+import SiteHeader from "@/components/SiteHeader";
 
 const toNumber = (value: unknown): number | null => {
   if (value === null || value === undefined || value === "") return null;
@@ -451,7 +451,9 @@ const SeriesPickemPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background p-6 md:p-10">
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      <div className="p-6 md:p-10">
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-2">
@@ -470,7 +472,6 @@ const SeriesPickemPage = () => {
 
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">Dung {totalCorrectCount}</Badge>
-            <UserMenu />
           </div>
         </div>
 
@@ -761,6 +762,7 @@ const SeriesPickemPage = () => {
             )}
           </CardContent>
         </Card>
+      </div>
       </div>
     </div>
   );

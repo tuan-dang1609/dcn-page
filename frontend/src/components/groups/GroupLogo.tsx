@@ -12,7 +12,7 @@ const GroupLogo = ({
   const label = String(group.short_name || group.name || "?").slice(0, 4).toUpperCase();
   return (
     <span
-      className="flex shrink-0 items-center justify-center overflow-hidden border border-[#2C2B29] text-[11px] font-extrabold text-[#9A9893]"
+      className="flex shrink-0 items-center justify-center overflow-hidden border border-[#352C4A] text-[11px] font-extrabold text-[#A29DB2]"
       style={{ width: size, height: size }}
     >
       {group.logo_url && !failed ? (

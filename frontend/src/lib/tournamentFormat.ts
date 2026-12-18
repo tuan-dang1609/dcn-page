@@ -8,27 +8,53 @@ const toDate = (value?: string | null) => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const dayMonth = (date: Date) =>
-  new Intl.DateTimeFormat("vi-VN", {
+/** [ngày, tháng, năm] theo giờ VN. */
+const dayMonthYear = (date: Date) => {
+  const parts = new Intl.DateTimeFormat("vi-VN", {
     day: "numeric",
     month: "numeric",
+    year: "numeric",
     timeZone: VN_TZ,
-  }).format(date);
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return [get("day"), get("month"), get("year")] as const;
+};
 
-/** "9–12/10" nếu cùng tháng, ngược lại "28/9 – 3/10". */
+/**
+ * "9–12/10/2026" nếu cùng tháng, "28/9 – 3/10/2026" nếu cùng năm,
+ * ngược lại "28/12/2026 – 3/1/2027".
+ */
 export const formatDateRange = (start?: string | null, end?: string | null) => {
   const s = toDate(start);
   const e = toDate(end);
   if (!s && !e) return "—";
-  if (!s || !e) return dayMonth((s ?? e)!);
+  if (!s || !e) return dayMonthYear((s ?? e)!).join("/");
 
-  const [sd, sm] = dayMonth(s).split("/");
-  const [ed, em] = dayMonth(e).split("/");
-  if (sm === em) return sd === ed ? `${sd}/${sm}` : `${sd}–${ed}/${em}`;
-  return `${sd}/${sm} – ${ed}/${em}`;
+  const [sd, sm, sy] = dayMonthYear(s);
+  const [ed, em, ey] = dayMonthYear(e);
+  if (sy !== ey) return `${sd}/${sm}/${sy} – ${ed}/${em}/${ey}`;
+  if (sm === em) return sd === ed ? `${sd}/${sm}/${sy}` : `${sd}–${ed}/${em}/${ey}`;
+  return `${sd}/${sm} – ${ed}/${em}/${ey}`;
 };
 
-/** "T5, 9/10 · 18:00" */
+/** "16/1/2027 20:40" — gọn, không có thứ (hàng thông số đầu trang). */
+export const formatCompactDateTime = (value?: string | null) => {
+  const date = toDate(value);
+  if (!date) return "—";
+  const parts = new Intl.DateTimeFormat("vi-VN", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: VN_TZ,
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}`;
+};
+
+/** "T5, 9/10/2026 · 18:00" */
 export const formatShortDateTime = (value?: string | null) => {
   const date = toDate(value);
   if (!date) return "—";
@@ -37,6 +63,7 @@ export const formatShortDateTime = (value?: string | null) => {
     weekday: "short",
     day: "numeric",
     month: "numeric",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -44,7 +71,7 @@ export const formatShortDateTime = (value?: string | null) => {
   }).formatToParts(date);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
 
-  return `${get("weekday")}, ${get("day")}/${get("month")} · ${get("hour")}:${get("minute")}`;
+  return `${get("weekday")}, ${get("day")}/${get("month")}/${get("year")} · ${get("hour")}:${get("minute")}`;
 };
 
 const parseVndAmounts = (text: string) => {

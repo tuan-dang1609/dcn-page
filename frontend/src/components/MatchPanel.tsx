@@ -45,7 +45,7 @@ export const MatchResultTrigger = ({
 }) => {
   const { openMatch } = useMatchPanel();
   const { game, slug } = useParams();
-  const cls = `block text-left transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#F2F0EB] ${className}`;
+  const cls = `block text-left transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#E6E61E] ${className}`;
   // Valorant có trang kết quả riêng (bản đồ, diễn biến vòng, bảng tuyển thủ) → mở trang đầy đủ
   const isValorant = ["val", "valo", "valorant"].includes(String(game ?? "").toLowerCase());
 
@@ -152,13 +152,13 @@ export const MatchPanelSheet = ({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
       <DialogPrimitive.Content
         aria-describedby={undefined}
-        className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-[#F2F0EB] bg-[#0B0B0B] text-[#F2F0EB] outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom md:inset-y-0 md:left-auto md:right-0 md:h-full md:max-h-none md:w-[min(760px,100vw)] md:border-l md:border-t-0 md:data-[state=closed]:slide-out-to-right md:data-[state=open]:slide-in-from-right"
+        className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-[#4A4063] bg-[#1B1527] text-white outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom md:inset-y-0 md:left-auto md:right-0 md:h-full md:max-h-none md:w-[min(760px,100vw)] md:border-l md:border-t-0 md:data-[state=closed]:slide-out-to-right md:data-[state=open]:slide-in-from-right"
       >
         <DialogPrimitive.Title className="sr-only">
           Kết quả trận đấu
         </DialogPrimitive.Title>
         {/* Thanh kéo cho bottom sheet trên mobile */}
-        <div className="mx-auto mt-2.5 h-1 w-10 bg-[#2C2B29] md:hidden" />
+        <div className="mx-auto mt-2.5 h-1 w-10 bg-[#352C4A] md:hidden" />
         {children}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
@@ -170,7 +170,7 @@ export const MatchPanelCloseButton = ({ onClose }: { onClose?: () => void }) => 
     type="button"
     aria-label="Đóng"
     onClick={onClose}
-    className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#F2F0EB] bg-transparent text-[#F2F0EB] transition-colors hover:bg-[#F2F0EB] hover:text-[#0B0B0B]"
+    className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#4A4063] bg-transparent text-white transition-colors hover:bg-[#E6E61E] hover:text-[#1B1527]"
   >
     <svg
       width="16"
@@ -203,18 +203,18 @@ const PanelTeamBlock = ({
       align === "right" ? "flex-row-reverse text-right" : ""
     }`}
   >
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden border border-[#2C2B29] md:h-11 md:w-11">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden border border-[#352C4A] md:h-11 md:w-11">
       {team.logo ? (
         <img src={team.logo} alt="" className="h-full w-full object-cover" />
       ) : (
-        <span className="text-xs font-extrabold text-[#9A9893]">{team.tag}</span>
+        <span className="text-xs font-extrabold text-[#A29DB2]">{team.tag}</span>
       )}
     </div>
     <div className="min-w-0">
-      <div className="text-[11px] text-[#9A9893] md:text-xs">{team.tag}</div>
+      <div className="text-[11px] text-[#A29DB2] md:text-xs">{team.tag}</div>
       <div
         className={`truncate text-sm font-extrabold leading-[1.3] md:text-lg ${
-          isLoser ? "text-[#9A9893]" : "text-[#F2F0EB]"
+          isLoser ? "text-[#A29DB2]" : "text-white"
         }`}
       >
         {team.name}
@@ -243,17 +243,17 @@ export const MatchPanelHeader = ({
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
         <div className="text-[13px] font-bold">{title}</div>
-        <div className="mt-0.5 text-xs text-[#9A9893] md:text-[13px]">
+        <div className="mt-0.5 text-xs text-[#A29DB2] md:text-[13px]">
           {meta}
           {isLive ? (
-            <span className="font-bold text-[#FF4A3D]"> · TRỰC TIẾP</span>
+            <span className="font-bold text-[#FF2E6E]"> · TRỰC TIẾP</span>
           ) : null}
         </div>
       </div>
       <MatchPanelCloseButton onClose={onClose} />
     </div>
 
-    <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 border-t-2 border-[#F2F0EB] pt-3 md:mt-5 md:gap-5 md:pt-4">
+    <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 border-t-2 border-[#4A4063] pt-3 md:mt-5 md:gap-5 md:pt-4">
       <PanelTeamBlock
         team={team1}
         isLoser={!isLive && team1.score < team2.score}
@@ -261,7 +261,7 @@ export const MatchPanelHeader = ({
       />
       <div className="whitespace-nowrap text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] tabular-nums md:text-[44px]">
         {team1.score}
-        <span className="mx-1.5 font-normal text-[#9A9893] md:mx-2.5">–</span>
+        <span className="mx-1.5 font-normal text-[#A29DB2] md:mx-2.5">–</span>
         {team2.score}
       </div>
       <PanelTeamBlock
@@ -270,6 +270,6 @@ export const MatchPanelHeader = ({
         align="right"
       />
     </div>
-    <div className="mt-4 border-t border-[#2C2B29] md:mt-5" />
+    <div className="mt-4 border-t border-[#352C4A] md:mt-5" />
   </div>
 );

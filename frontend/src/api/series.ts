@@ -22,6 +22,7 @@ export interface SeriesTournamentResponse {
   max_player_per_team?: number;
   max_participate?: number;
   registered_count: number;
+  slug?: string;
 }
 
 export interface SeriesParticipatingTeamResponse {

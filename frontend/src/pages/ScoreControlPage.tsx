@@ -1432,14 +1432,14 @@ const ScoreControlPage = () => {
         </section>
 
         {tftTournamentId ? (
-          <section className="space-y-4 border border-[#2C2B29] bg-[#0B0B0B] p-4 text-[#F2F0EB] md:p-6">
+          <section className="space-y-4 border border-[#352C4A] bg-[#1B1527] p-4 text-white md:p-6">
             <h2 className="text-lg font-extrabold">
               TFT · Giải #{tftTournamentId} — nhập điểm theo lobby
             </h2>
             <TftLobbyBoard
               manage
               tournamentId={tftTournamentId}
-              fallback={<p className="text-sm text-[#9A9893]">Không tải được dữ liệu TFT.</p>}
+              fallback={<p className="text-sm text-[#A29DB2]">Không tải được dữ liệu TFT.</p>}
             />
           </section>
         ) : null}

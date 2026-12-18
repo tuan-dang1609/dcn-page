@@ -30,8 +30,8 @@ type Props = {
   team2: ValorantSideTeam;
 };
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
 
 const same = (a?: string | null, b?: string | null) =>
   String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
@@ -204,7 +204,7 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
   const view = views[active] ?? views[0];
   if (!view) {
     return (
-      <p className={`border-t-2 border-[#F2F0EB] py-4 text-sm ${GREY}`}>
+      <p className={`border-t-2 border-[#4A4063] py-4 text-sm ${GREY}`}>
         Chưa có dữ liệu bản đồ cho trận này.
       </p>
     );
@@ -233,12 +233,12 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
   const halfCols = "minmax(0,1fr) 96px 96px 96px 72px";
 
   return (
-    <div className="text-[#F2F0EB]">
+    <div className="text-white">
       {/* Tab bản đồ */}
       <div
         role="tablist"
         aria-label="Chọn bản đồ"
-        className="grid border border-[#F2F0EB]"
+        className="grid border border-[#4A4063]"
         style={{ gridTemplateColumns: `repeat(${views.length}, minmax(0, 1fr))` }}
       >
         {views.map((v, i) => {
@@ -251,8 +251,8 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
               aria-selected={on}
               onClick={() => setActive(i)}
               className={`min-h-14 px-3 py-2 text-left lg:min-h-[72px] lg:px-[18px] lg:py-3 ${
-                i > 0 ? "border-l border-[#F2F0EB]" : ""
-              } ${on ? "bg-[#F2F0EB] text-[#0B0B0B]" : "hover:bg-[#F2F0EB]/5"}`}
+                i > 0 ? "border-l border-[#4A4063]" : ""
+              } ${on ? "bg-[#E6E61E] text-[#1B1527]" : "hover:bg-white/5"}`}
             >
               <span className={`block text-xs ${on ? "text-[#4A4844]" : GREY}`}>
                 Bản đồ {i + 1}
@@ -281,7 +281,7 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
             />
           ) : null}
           {/* Nhãn chữ trên nền đặc — không gradient */}
-          <figcaption className="absolute bottom-0 left-0 bg-[#0B0B0B] px-3 py-2">
+          <figcaption className="absolute bottom-0 left-0 bg-[#1B1527] px-3 py-2">
             <div className={`text-xs ${GREY}`}>Bản đồ {active + 1}</div>
             <div className="text-[22px] font-extrabold leading-[1.2] lg:text-[28px]">
               {mapName}
@@ -345,7 +345,7 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
               "flex h-7 w-full items-center justify-center text-[11px] font-extrabold";
             // Vòng có ceremony: ghi thẳng mã (ACE, CL…) vào ô đội thắng thay cho H/N/G/T
             const mark = ceremony ? (
-              <span className="text-[9px] tracking-[0.02em] text-[#FF4A3D]">
+              <span className="text-[9px] tracking-[0.02em] text-[#FF2E6E]">
                 {ceremony.code}
               </span>
             ) : (
@@ -354,12 +354,12 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
             return (
               <Fragment key={`r-${i}`}>
               {/* Vạch đổi bên là cột riêng — không ăn vào bề rộng ô vòng (bị bóp trên mobile) */}
-              {sep ? <div className="mx-1.5 w-px flex-none bg-[#F2F0EB]" /> : null}
+              {sep ? <div className="mx-1.5 w-px flex-none bg-[#E6E61E]" /> : null}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className="flex min-w-8 max-w-18 flex-1 cursor-default flex-col gap-px px-0.5 py-px">
                     <span
-                      className={`${cell} ${w1 ? "bg-[#F2F0EB] text-[#0B0B0B]" : `border ${RULE}`}`}
+                      className={`${cell} ${w1 ? "bg-[#E6E61E] text-[#1B1527]" : `border ${RULE}`}`}
                     >
                       {w1 ? mark : ""}
                     </span>
@@ -368,14 +368,14 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
                     >
                       {i + 1}
                     </span>
-                    <span className={`${cell} border ${w2 ? "border-[#F2F0EB]" : RULE}`}>
+                    <span className={`${cell} border ${w2 ? "border-[#4A4063]" : RULE}`}>
                       {w2 ? mark : ""}
                     </span>
                   </div>
                 </TooltipTrigger>
                 <TooltipContent
                   side="top"
-                  className={`rounded-none border ${RULE} bg-[#0B0B0B] px-3 py-2 text-xs text-[#F2F0EB] shadow-none`}
+                  className={`rounded-none border ${RULE} bg-[#1B1527] px-3 py-2 text-xs text-white shadow-none`}
                 >
                   <div className="font-extrabold">
                     Vòng {i + 1} · {w1 ? team1.tag : team2.tag} thắng
@@ -388,7 +388,7 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
                     </div>
                   ) : null}
                   {ceremony ? (
-                    <div className="text-[#FF4A3D]">
+                    <div className="text-[#E6E61E]">
                       {ceremony.code} — {ceremony.label}
                     </div>
                   ) : null}
@@ -407,11 +407,11 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
       ].map(({ team, players, won }) => {
         return (
           <section key={team.apiTeamId} className="mt-10">
-            <div className="flex items-baseline gap-3 border-b-2 border-[#F2F0EB] pb-2">
+            <div className="flex items-baseline gap-3 border-b-2 border-[#4A4063] pb-2">
               <h3 className="m-0 min-w-0 truncate text-lg font-extrabold">{team.name}</h3>
               <span
                 className={`ml-auto shrink-0 text-[13px] font-extrabold tracking-[0.04em] ${
-                  won ? "text-[#FF4A3D]" : GREY
+                  won ? "text-[#E6E61E]" : GREY
                 }`}
               >
                 {won ? "THẮNG" : "THUA"}
@@ -466,7 +466,7 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
                 </span>
               );
               const mvpBadge = isMvp ? (
-                <span className="shrink-0 bg-[#FF4A3D] px-[5px] py-px text-[10px] font-extrabold text-[#0B0B0B]">
+                <span className="shrink-0 bg-[#FF2E6E] px-[5px] py-px text-[10px] font-extrabold text-[#1B1527]">
                   MVP
                 </span>
               ) : null;
@@ -489,7 +489,7 @@ const ValorantMatchResult = ({ games, team1, team2 }: Props) => {
                           height="22"
                           viewBox="0 0 24 24"
                           fill="none"
-                          stroke="#9A9893"
+                          stroke="#A29DB2"
                           strokeWidth="1.5"
                           aria-hidden="true"
                         >

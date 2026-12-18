@@ -11,11 +11,11 @@ import { roleLabel } from "@/lib/ingameRoles";
  * khi hết hạn đăng ký; duyệt đơn xin vào; mời người chơi lẻ đang chờ ghép.
  */
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
 const GHOST_BTN = `inline-flex min-h-11 items-center justify-center border ${RULE} px-3 text-sm font-bold disabled:opacity-50`;
 const PRIMARY_BTN =
-  "inline-flex min-h-11 items-center justify-center bg-[#F2F0EB] px-4 text-sm font-extrabold text-[#0B0B0B] disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center bg-[#E6E61E] px-4 text-sm font-extrabold text-[#1B1527] disabled:opacity-50";
 
 const MODES: Array<{ value: RecruitMode; label: string }> = [
   { value: "closed", label: "Không tuyển" },
@@ -84,7 +84,7 @@ const RecruitPanel = ({ entry, token }: Props) => {
             disabled={busy}
             aria-pressed={mode === item.value}
             onClick={() => setMode(item.value)}
-            className={`min-h-11 text-sm font-bold ${mode === item.value ? "bg-[#F2F0EB] text-[#0B0B0B]" : GREY}`}
+            className={`min-h-11 text-sm font-bold ${mode === item.value ? "bg-[#E6E61E] text-[#1B1527]" : GREY}`}
           >
             {item.label}
           </button>
@@ -104,7 +104,7 @@ const RecruitPanel = ({ entry, token }: Props) => {
             <RolePicker multiple label="Vị trí đang cần" choices={positions} value={wanted} onChange={setWanted} disabled={busy} />
           ) : null}
           <input
-            className={`min-h-11 w-full border ${RULE} bg-transparent px-3 text-sm outline-none focus:border-[#F2F0EB]`}
+            className={`min-h-11 w-full rounded-lg border ${RULE} bg-[#231C33] px-3 text-sm outline-none focus:border-[#E6E61E]`}
             placeholder="Ghi chú (rank, giờ tập…)"
             maxLength={200}
             value={note}
@@ -116,7 +116,7 @@ const RecruitPanel = ({ entry, token }: Props) => {
       <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
         <input
           type="checkbox"
-          className="mt-0.5 h-5 w-5 shrink-0 accent-[#F2F0EB]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[#E6E61E]"
           checked={autoFill}
           onChange={(event) => setAutoFill(event.target.checked)}
         />

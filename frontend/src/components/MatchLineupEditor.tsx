@@ -10,8 +10,8 @@ import { clearMatchLineup, getMatchLineups, saveMatchLineup, type LineupTeam } f
  * Trong giai đoạn chọn người (trước khi BTC mở phòng ban/pick / tới giờ thi đấu).
  */
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
 
 const formatTime = (value: string | null) =>
   value ? new Date(value).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "";
@@ -65,13 +65,13 @@ const TeamLineupForm = ({
 
   return (
     <div className="min-w-0">
-      <div className="flex items-baseline justify-between gap-3 border-b-2 border-[#F2F0EB] pb-2">
+      <div className="flex items-baseline justify-between gap-3 border-b-2 border-[#4A4063] pb-2">
         <span className="truncate text-base font-extrabold">{team.name}</span>
-        <span className={`shrink-0 text-xs tabular-nums ${enough ? GREY : "text-[#FF4A3D]"}`}>
+        <span className={`shrink-0 text-xs tabular-nums ${enough ? GREY : "text-[#FF2E6E]"}`}>
           {selected.length} người · ít nhất {starters}
         </span>
       </div>
-      <p className={`m-0 mt-2 text-xs ${saved && !dirty ? "font-bold text-[#F2F0EB]" : GREY}`}>
+      <p className={`m-0 mt-2 text-xs ${saved && !dirty ? "font-bold text-white" : GREY}`}>
         {saved
           ? dirty
             ? "Đang sửa — bấm chốt lại để lưu thay đổi."
@@ -94,7 +94,7 @@ const TeamLineupForm = ({
                 <span
                   aria-hidden="true"
                   className={`flex h-5 w-5 shrink-0 items-center justify-center border ${
-                    on ? "border-[#F2F0EB] bg-[#F2F0EB] text-[#0B0B0B]" : RULE
+                    on ? "border-[#4A4063] bg-[#E6E61E] text-[#1B1527]" : RULE
                   }`}
                 >
                   {on ? (
@@ -121,7 +121,7 @@ const TeamLineupForm = ({
             type="button"
             disabled={busy}
             onClick={clear}
-            className="min-h-11 px-1 text-sm font-bold text-[#FF4A3D] disabled:opacity-50"
+            className="min-h-11 px-1 text-sm font-bold text-[#FF2E6E] disabled:opacity-50"
           >
             Huỷ chốt
           </button>
@@ -132,7 +132,7 @@ const TeamLineupForm = ({
           type="button"
           disabled={busy || !enough || !dirty}
           onClick={() => void save()}
-          className="inline-flex min-h-11 items-center bg-[#F2F0EB] px-5 text-sm font-extrabold text-[#0B0B0B] disabled:opacity-50"
+          className="inline-flex min-h-11 items-center bg-[#E6E61E] px-5 text-sm font-extrabold text-[#1B1527] disabled:opacity-50"
         >
           {saved && !dirty ? "Đã chốt" : saved ? "Chốt lại" : "Chốt đội hình ra sân"}
         </button>
@@ -145,7 +145,7 @@ const TeamLineupForm = ({
 const TeamLineupStatus = ({ team }: { team: LineupTeam }) => (
   <div className={`flex min-h-12 items-center justify-between gap-3 border-b ${RULE}`}>
     <span className="min-w-0 truncate text-sm font-bold">{team.name ?? "Chưa xác định"}</span>
-    <span className={`shrink-0 text-xs font-bold ${team.lineup_set ? "text-[#F2F0EB]" : "text-[#FF4A3D]"}`}>
+    <span className={`shrink-0 text-xs font-bold ${team.lineup_set ? "text-white" : "text-[#FF2E6E]"}`}>
       {!team.registered ? "Chưa đăng ký giải" : team.lineup_set ? "Đã chốt" : "Chưa chốt"}
     </span>
   </div>
@@ -170,7 +170,7 @@ const MatchLineupEditor = ({ matchId, token }: { matchId: number | null; token: 
   const others = data.teams.filter((team) => !editable.includes(team));
 
   return (
-    <section className="mx-auto w-full max-w-[1440px] px-4 py-6 text-[#F2F0EB] md:px-8" aria-labelledby="lineup-title">
+    <section className="mx-auto w-full max-w-[1440px] px-4 py-6 text-white md:px-8" aria-labelledby="lineup-title">
       <div className={`border ${RULE} px-4 py-4 md:px-5`}>
         <h2 id="lineup-title" className="m-0 text-lg font-extrabold">
           Đội hình ra sân
@@ -187,12 +187,12 @@ const MatchLineupEditor = ({ matchId, token }: { matchId: number | null; token: 
               : ""}
         </p>
         {data.forfeit_score ? (
-          <p className="m-0 mt-2 text-sm font-bold text-[#FF4A3D]">
+          <p className="m-0 mt-2 text-sm font-bold text-[#FF2E6E]">
             Đội không chốt trước hạn bị xử thua {data.forfeit_score}–0.
           </p>
         ) : null}
         {data.not_open_yet && data.opens_at ? (
-          <p className="m-0 mt-3 border-l-2 border-[#F2F0EB] pl-3 text-sm font-bold">
+          <p className="m-0 mt-3 border-l-2 border-[#4A4063] pl-3 text-sm font-bold">
             Mở chốt lúc {formatTime(data.opens_at)}.
           </p>
         ) : editable.length ? (

@@ -24,6 +24,7 @@ import { API_BASE } from "@/lib/apiBase";
 import { useQuery } from "@tanstack/react-query";
 import { getMyGroups, ROLE_LABEL } from "@/api/groups";
 import GroupLogo from "@/components/groups/GroupLogo";
+import SiteHeader from "@/components/SiteHeader";
 import {
   DEFAULT_USER_AVATAR_URL,
   TOURNAMENT_PAGE_BG_CLASS,
@@ -266,7 +267,9 @@ const ProfilePage = () => {
   }
 
   return (
-    <div className={`min-h-screen px-4 py-8 ${TOURNAMENT_PAGE_BG_CLASS}`}>
+    <div className={`min-h-screen ${TOURNAMENT_PAGE_BG_CLASS}`}>
+      <SiteHeader />
+      <div className="px-4 py-8">
       <div className="mx-auto w-full max-w-3xl space-y-5">
         <button
           type="button"
@@ -478,6 +481,7 @@ const ProfilePage = () => {
             </Button>
           </div>
         </section>
+      </div>
       </div>
     </div>
   );

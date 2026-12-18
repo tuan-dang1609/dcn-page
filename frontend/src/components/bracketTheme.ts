@@ -123,14 +123,14 @@ export const formatBracketMatchShortDate = (
   return `${weekday}, ${parsed.getDate()}/${parsed.getMonth() + 1} · ${time}`;
 };
 
-/* Palette canvas: nền #0B0B0B, chữ #F2F0EB, phụ #9A9893, chờ #8C8A85, kẻ #2C2B29, nhấn #FF4A3D */
+/* Palette canvas: nền #1B1527, chữ #FFFFFF, phụ #A29DB2, chờ #8A84A0, kẻ #352C4A, nhấn #FF2E6E */
 
 /** Khung ngoài của thẻ trận (chứa dòng nhãn + hộp đội). */
 export const BRACKET_CARD_CLASS = "box-border block";
 
 /** Hộp chứa 2 hàng đội: viền 1px màu chữ, góc vuông. */
 export const BRACKET_INNER_CARD_CLASS =
-  "box-border overflow-hidden border border-[#F2F0EB] bg-[#0B0B0B]";
+  "box-border overflow-hidden border border-[#4A4063] bg-[#1B1527]";
 
 export const BRACKET_ROW_BASE_CLASS =
   "flex shrink-0 items-center justify-between px-3 transition-colors duration-150";
@@ -139,19 +139,19 @@ export const BRACKET_ROW_BASE_CLASS =
 export const BRACKET_ROW_SPLIT_CLASS =
   "flex min-h-0 items-stretch justify-between pl-2.5 transition-colors duration-150";
 
-export const BRACKET_ROW_DEFAULT_CLASS = "bg-[#0B0B0B] text-[#F2F0EB]";
+export const BRACKET_ROW_DEFAULT_CLASS = "bg-[#1B1527] text-white";
 
 export const BRACKET_ROW_WINNER_CLASS =
-  "bg-[#0B0B0B] text-[#F2F0EB] font-bold";
+  "bg-[#1B1527] text-white font-bold";
 
-export const BRACKET_ROW_LOSER_CLASS = "bg-[#0B0B0B] text-[#9A9893]";
+export const BRACKET_ROW_LOSER_CLASS = "bg-[#1B1527] text-[#A29DB2]";
 
 /** Ô trống / TBD: chữ nghiêng màu chờ. */
-export const BRACKET_ROW_TBD_CLASS = "bg-[#0B0B0B] text-[#8C8A85] italic";
+export const BRACKET_ROW_TBD_CLASS = "bg-[#1B1527] text-[#8A84A0] italic";
 
 /** Pick'em: đội đang chọn — đảo màu như "tab đang chọn" trên canvas. */
 export const BRACKET_ROW_SELECTED_CLASS =
-  "bg-[#F2F0EB] text-[#0B0B0B] font-bold";
+  "bg-[#E6E61E] text-[#1B1527] font-bold";
 
 export const BRACKET_ROW_CORRECT_CLASS =
   "bg-emerald-950/40 text-emerald-100 font-bold";
@@ -161,19 +161,19 @@ export const BRACKET_ROW_WRONG_CLASS =
 
 /** Ô tỉ số bên phải mỗi hàng, ngăn bằng 1 đường kẻ. */
 export const BRACKET_SCORE_CELL_CLASS =
-  "flex w-9 shrink-0 items-center justify-center border-l border-[#2C2B29] text-sm font-bold tabular-nums";
+  "flex w-9 shrink-0 items-center justify-center border-l border-[#352C4A] text-sm font-bold tabular-nums";
 
 export const BRACKET_MATCH_TITLE_CLASS =
-  "flex h-[28px] shrink-0 items-center border-t-2 border-[#F2F0EB] pt-1 text-[13px] font-bold leading-tight text-[#F2F0EB]";
+  "flex h-[28px] shrink-0 items-center border-t-2 border-[#4A4063] pt-1 text-[13px] font-bold leading-tight text-white";
 
 export const BRACKET_HEADER_CLASS =
-  "border-t-2 border-[#F2F0EB] pt-1.5 text-[13px] font-bold text-[#F2F0EB]";
+  "border-t-2 border-[#4A4063] pt-1.5 text-[13px] font-bold text-white";
 
 export const BRACKET_STAGE_HEADER_CLASS =
-  "flex h-9 shrink-0 items-center justify-between border-b border-[#F2F0EB] px-3 text-[13px] font-bold text-[#F2F0EB]";
+  "flex h-9 shrink-0 items-center justify-between border-b border-[#4A4063] px-3 text-[13px] font-bold text-white";
 
 export const BRACKET_STAGE_WRAPPER_CLASS =
-  "overflow-hidden border border-[#2C2B29] bg-[#0B0B0B] box-border";
+  "overflow-hidden border border-[#352C4A] bg-[#1B1527] box-border";
 
 export const BRACKET_OUTCOME_DOT_CLASS = "h-2.5 w-2.5 shrink-0";
 
@@ -184,10 +184,10 @@ export const BRACKET_OUTCOME_DOT_COLORS = {
 } as const;
 
 export const BRACKET_SIDE_TITLE_CLASS =
-  "text-[22px] font-extrabold leading-tight tracking-[-0.01em] text-[#F2F0EB]";
+  "text-[22px] font-extrabold leading-tight tracking-[-0.01em] text-white";
 
 export const BRACKET_SIDE_TEAM_ROW_CLASS =
-  "flex h-11 items-center gap-2 border border-[#F2F0EB] bg-[#0B0B0B] px-3 transition-colors duration-150";
+  "flex h-11 items-center gap-2 border border-[#4A4063] bg-[#1B1527] px-3 transition-colors duration-150";
 
 export const BRACKET_TEAM_ICON_CLASS =
   "flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden ";

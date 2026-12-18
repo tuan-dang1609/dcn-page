@@ -36,7 +36,7 @@ const RolePicker = (props: SingleProps | MultiProps) => {
 
   return (
     <div role="group" aria-label={label}>
-      {label ? <div className="mb-1.5 text-xs font-bold text-[#9A9893]">{label}</div> : null}
+      {label ? <div className="mb-1.5 text-xs font-bold text-[#A29DB2]">{label}</div> : null}
       <div className="flex flex-wrap gap-1.5">
         {choices.map((role) => {
           const on = isOn(role);
@@ -48,7 +48,7 @@ const RolePicker = (props: SingleProps | MultiProps) => {
               aria-pressed={on}
               onClick={() => toggle(role)}
               className={`min-h-11 min-w-11 border px-3 text-sm font-bold disabled:opacity-50 ${
-                on ? "border-[#F2F0EB] bg-[#F2F0EB] text-[#0B0B0B]" : "border-[#2C2B29] text-[#9A9893] hover:text-[#F2F0EB]"
+                on ? "border-[#4A4063] bg-[#E6E61E] text-[#1B1527]" : "border-[#352C4A] text-[#A29DB2] hover:text-white"
               }`}
             >
               {roleLabel(role)}

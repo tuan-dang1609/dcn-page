@@ -104,8 +104,8 @@ seriesRouter.get(
       `
     SELECT t.id, t.name, g.short_name, g.name AS game_name, g.icon_game_url, f.name AS format, t.banner_url, t.season, t.date_start,
           t.date_end, t.register_start, t.register_end,
-          COALESCE(t.check_in_start, t.register_start) AS check_in_start,
-          COALESCE(t.check_in_end, t.register_end) AS check_in_end,
+          t.check_in_start, -- NULL = giải không có check-in
+          t.check_in_end,
           t.created_by, t.max_player_per_team, t.max_participate,
           (SELECT COUNT(*)::int FROM tournament_teams WHERE tournament_id = t.id) AS registered_count,
           t.slug

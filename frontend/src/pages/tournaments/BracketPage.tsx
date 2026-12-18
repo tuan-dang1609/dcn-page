@@ -198,12 +198,12 @@ const BracketPage = () => {
         ) : null}
 
         {isError ? (
-          <p className="text-sm text-[#FF4A3D]">Không tải được nhánh đấu.</p>
+          <p className="text-sm text-[#FF2E6E]">Không tải được nhánh đấu.</p>
         ) : null}
 
         {liveMatches.length ? (
-          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-y border-b-[#2C2B29] border-t-[#F2F0EB] py-3 text-sm">
-            <span className="font-bold tracking-[0.04em] text-[#FF4A3D]">
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-y border-b-[#352C4A] border-t-[#4A4063] py-3 text-sm">
+            <span className="font-bold tracking-[0.04em] text-[#FF2E6E]">
               TRỰC TIẾP
             </span>
             {liveMatches.map((match) => (
@@ -234,7 +234,7 @@ const BracketPage = () => {
                 value={String(resolvedActiveId ?? "")}
                 onValueChange={(value) => selectBracket(Number(value))}
               >
-                <SelectTrigger className="h-11 w-full border border-[#F2F0EB] bg-[#0B0B0B] text-[#F2F0EB]">
+                <SelectTrigger className="h-11 w-full border border-[#4A4063] bg-[#1B1527] text-white">
                   <SelectValue placeholder="Chọn nhánh" />
                 </SelectTrigger>
                 <SelectContent>
@@ -250,7 +250,7 @@ const BracketPage = () => {
         ) : null}
 
         {!isLoading && !brackets.length ? (
-          <p className="border-t-2 border-[#F2F0EB] py-4 text-sm text-[#9A9893]">
+          <p className="border-t-2 border-[#4A4063] py-4 text-sm text-[#A29DB2]">
             Nhánh đấu sẽ được công bố khi giải bắt đầu.
           </p>
         ) : (

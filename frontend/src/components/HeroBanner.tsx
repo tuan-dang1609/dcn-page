@@ -35,6 +35,9 @@ interface HeroBannerProps {
     name?: string;
     short_name?: string;
     game_name?: string;
+    icon_game_url?: string | null;
+    series_slug?: string | null;
+    format?: string;
     date_start?: string;
     date_end?: string;
     max_participate?: number;
@@ -105,6 +108,7 @@ const HeroBanner = ({ tournament }: HeroBannerProps) => {
 
   const fromSeriesSlug =
     (location.state as { fromSeriesSlug?: string } | null)?.fromSeriesSlug ??
+    tournament?.series_slug ??
     null;
   const normalizedSeriesSlug =
     fromSeriesSlug && /^\d+$/.test(fromSeriesSlug) ? null : fromSeriesSlug;
@@ -397,7 +401,7 @@ const HeroBanner = ({ tournament }: HeroBannerProps) => {
     if (isRegistrationOpen) {
       return {
         label: "ĐANG MỞ ĐĂNG KÝ",
-        tone: "text-[#FF4A3D]",
+        tone: "text-[#E6E61E]",
         detail: [countText, `hạn chót ${formatShortDateTime(tournament?.register_end)}`]
           .filter(Boolean)
           .join(" · "),
@@ -406,122 +410,150 @@ const HeroBanner = ({ tournament }: HeroBannerProps) => {
     if (Number.isFinite(registerStartMs) && now < registerStartMs) {
       return {
         label: "SẮP MỞ ĐĂNG KÝ",
-        tone: "text-[#F2F0EB]",
+        tone: "text-white",
         detail: `Mở lúc ${formatShortDateTime(tournament?.register_start)}`,
       };
     }
     if (Number.isFinite(registerEndMs) && now > registerEndMs) {
       return {
         label: "ĐÃ ĐÓNG ĐĂNG KÝ",
-        tone: "text-[#9A9893]",
+        tone: "text-[#A29DB2]",
         detail: countText ?? "",
       };
     }
     return null;
   })();
 
-  const actionBtn = "h-11 px-4 text-sm font-semibold";
+  const actionBtn = "h-11 px-5";
   const gameLabel = tournament?.game_name || tournament?.short_name;
+  const startMs = Number(new Date(tournament?.date_start ?? ""));
+  const endMs = Number(new Date(tournament?.date_end ?? ""));
+  const heroBadge =
+    Number.isFinite(startMs) && Number.isFinite(endMs) && now >= startMs && now <= endMs
+      ? { label: "Đang diễn ra", live: true }
+      : Number.isFinite(endMs) && now > endMs
+        ? { label: "Đã kết thúc", live: false }
+        : isRegistrationOpen
+          ? { label: "Đang mở đăng ký", live: false }
+          : { label: "Sắp diễn ra", live: false };
 
   return (
     <>
-      <section className={`${PAGE_FRAME_CLASS} pt-6 md:pt-8`}>
-        {normalizedSeriesSlug ? (
-          <button
-            type="button"
-            onClick={handleBackToSeries}
-            className="mb-2 flex min-h-11 items-center text-sm font-semibold hover:underline hover:underline-offset-4"
-          >
-            ← Về series
-          </button>
-        ) : null}
-
-        {/* Ảnh giải: một dải ngang rộng hết khung, như ảnh bìa trang báo */}
+      {/* Hero kiểu iesf.gg: ảnh bìa tràn khung, phủ tím đậm dần sang trái và xuống dưới */}
+      <section className="relative isolate overflow-hidden">
         {tournament?.banner_url ? (
-          <figure className="m-0">
-            <img
-              src={tournament.banner_url}
-              alt={`Ảnh giải ${tournament?.name ?? ""}`}
-              className="block aspect-[16/9] w-full object-cover md:aspect-[4/1]"
-            />
-          </figure>
+          <img
+            src={tournament.banner_url}
+            alt=""
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+          />
         ) : null}
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#1B1527_0%,rgb(27_21_39/0.82)_30%,rgb(27_21_39/0.25)_65%,rgb(27_21_39/0.15)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-[#1B1527] via-[#1B1527]/70 to-transparent" />
 
-        {/* Tên giải bên trái, thông tin chính bên phải — cùng bố cục trang con */}
-        <div className="mt-6 grid gap-6 md:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:items-end lg:gap-12">
-          <div className="min-w-0">
-            <p className="m-0 mb-1 text-[13px] font-semibold text-[#9A9893]">
-              {[gameLabel, "Tổ chức bởi Dong Chuyen Nghiep"]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            <h1 className="m-0 break-words text-[36px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[52px]">
-              {tournament?.name || "Đang tải…"}
-            </h1>
-          </div>
-          <InfoGrid tournament={tournament} />
-        </div>
-
-        <div className="mt-6 flex flex-col gap-3 border-y border-b-[#2C2B29] border-t-[#F2F0EB] py-3 md:flex-row md:items-center md:gap-4">
-          {registerStatus ? (
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
-              <span className={`font-bold tracking-[0.04em] ${registerStatus.tone}`}>
-                {registerStatus.label}
-              </span>
-              {registerStatus.detail ? (
-                <span className="text-[#9A9893]">{registerStatus.detail}</span>
-              ) : null}
-            </div>
+        <div className={`${PAGE_FRAME_CLASS} pb-6 pt-6 md:pt-8`}>
+          <nav aria-label="Đường dẫn" className="flex flex-wrap items-center gap-2 text-[13px] text-[#C9C4D8]">
+            <span>{normalizedSeriesSlug ? "DCN Series" : "Dong Chuyen Nghiep"}</span>
+            <span className="text-[#A29DB2]">/</span>
+            <span className="text-white">{gameLabel || "Giải đấu"}</span>
+          </nav>
+          {normalizedSeriesSlug ? (
+            <button
+              type="button"
+              onClick={handleBackToSeries}
+              className="label-caps mt-1 flex min-h-11 items-center gap-1 text-[14px] text-[#E6E61E] hover:text-[#E6E61E]/80"
+            >
+              <span aria-hidden>‹</span> Về series
+            </button>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-2 md:ml-auto">
-            {user ? (
-              <>
-                {isIndividualMode ? (
-                  isRegistrationOpen || isRegistered ? (
+          <div className="mt-14 md:mt-28">
+            <span className="label-caps inline-flex items-center gap-2 rounded-md bg-white px-2.5 py-1 text-[12px] text-[#1B1527]">
+              {heroBadge.live ? (
+                <span className="h-2 w-2 rounded-full bg-[#FF2E6E]" aria-hidden />
+              ) : null}
+              {heroBadge.label}
+            </span>
+
+            <div className="mt-4 flex items-center gap-4 md:gap-6">
+              {tournament?.icon_game_url ? (
+                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-white p-3 md:h-28 md:w-28 md:p-4">
+                  <img
+                    src={tournament.icon_game_url}
+                    alt={gameLabel ?? ""}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              ) : null}
+              <div className="min-w-0">
+                <h1 className="font-display m-0 break-words text-[32px] font-bold uppercase leading-[0.98] tracking-[-0.01em] md:text-[58px]">
+                  {tournament?.name || "Đang tải…"}
+                </h1>
+                <p className="m-0 mt-2 text-[15px] uppercase text-[#D9D5E3] md:text-[17px]">
+                  {[gameLabel, "Tổ chức bởi Dong Chuyen Nghiep"].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <InfoGrid tournament={tournament} className="mt-8 md:mt-10" />
+
+          <div className="flex flex-col gap-3 py-4 md:flex-row md:items-center md:gap-4">
+            {registerStatus ? (
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+                <span className={`label-caps text-[13px] ${registerStatus.tone}`}>
+                  {registerStatus.label}
+                </span>
+                {registerStatus.detail ? (
+                  <span className="text-[#C9C4D8]">{registerStatus.detail}</span>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+              {user ? (
+                <>
+                  {isIndividualMode ? (
+                    isRegistrationOpen || isRegistered ? (
+                      <Button
+                        onClick={handleOpenRegistration}
+                        className={actionBtn}
+                        variant={showUpdateRegistration ? "outline" : "default"}
+                      >
+                        {showUpdateRegistration ? "Quản lý đăng ký" : "Đăng ký cá nhân"}
+                      </Button>
+                    ) : null
+                  ) : myTeamEntry ? (
                     <Button
+                      type="button"
+                      variant="outline"
                       onClick={handleOpenRegistration}
-                      className={actionBtn}
-                      variant={showUpdateRegistration ? "outline" : "default"}
+                      className={`${actionBtn} max-w-64`}
+                      aria-label="Đội của bạn trong giải"
                     >
-                      {showUpdateRegistration ? "Quản lý đăng ký" : "Đăng ký cá nhân"}
+                      <span className="truncate">{myTeamEntry.name}</span>
                     </Button>
-                  ) : null
-                ) : myTeamEntry ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleOpenRegistration}
-                    className={`${actionBtn} max-w-64`}
-                    aria-label="Đội của bạn trong giải"
-                  >
-                    <span className="truncate">{myTeamEntry.name}</span>
-                  </Button>
-                ) : isRegistrationOpen ? (
-                  <Button onClick={handleOpenRegistration} className={actionBtn}>
-                    Đăng ký giải
-                  </Button>
-                ) : null}
+                  ) : isRegistrationOpen ? (
+                    <Button onClick={handleOpenRegistration} className={actionBtn}>
+                      Đăng ký giải
+                    </Button>
+                  ) : null}
 
-                {/* Giải theo đội: BTC check-in hộ sau khi xác nhận phí cọc → chỉ hiện trạng thái */}
-                {!isIndividualMode && myRegisteredTeamId ? (
-                  <span
-                    className={`flex h-11 items-center px-1 text-sm font-semibold ${
-                      myTeamCheckedIn ? "text-[#F2F0EB]" : "text-[#9A9893]"
-                    }`}
-                  >
-                    {myTeamCheckedIn ? "Đã check-in" : "Chờ BTC xác nhận cọc & check-in"}
-                  </span>
-                ) : null}
+                  {/* Giải theo đội: BTC check-in hộ sau khi xác nhận phí cọc → chỉ hiện trạng thái */}
+                  {!isIndividualMode && myRegisteredTeamId ? (
+                    <span
+                      className={`flex h-11 items-center px-1 text-sm font-semibold ${
+                        myTeamCheckedIn ? "text-white" : "text-[#A29DB2]"
+                      }`}
+                    >
+                      {myTeamCheckedIn ? "Đã check-in" : "Chờ BTC xác nhận cọc & check-in"}
+                    </span>
+                  ) : null}
 
-                {canShowHeaderCheckIn && isIndividualMode ? (
-                  isCheckInOpen ? (
+                  {canShowHeaderCheckIn && isIndividualMode && isCheckInOpen ? (
                     <Button
                       onClick={handleHeaderCheckIn}
-                      disabled={
-                        checkingInTeamId === myRegisteredTeamId ||
-                        myTeamCheckedIn
-                      }
+                      disabled={checkingInTeamId === myRegisteredTeamId || myTeamCheckedIn}
                       className={actionBtn}
                     >
                       {checkingInTeamId === myRegisteredTeamId
@@ -530,56 +562,14 @@ const HeroBanner = ({ tournament }: HeroBannerProps) => {
                           ? "Đã check-in"
                           : "Check-in"}
                     </Button>
-                  ) : (
-                    <span className="flex h-11 items-center px-1 text-sm text-[#9A9893]">
-                      {isIndividualMode ? user?.nickname : myTeamEntry?.name}
-                    </span>
-                  )
-                ) : null}
-
-                <Link
-                  to="/profile"
-                  title="Hồ sơ cá nhân"
-                  className="flex h-11 items-center gap-2 border border-[#2C2B29] pl-1 pr-3 no-underline transition-colors hover:border-[#F2F0EB]"
-                >
-                  <Avatar className="h-9 w-9 rounded-none">
-                    <AvatarImage
-                      src={user.profile_picture ?? undefined}
-                      alt=""
-                      className="object-cover"
-                    />
-                    <AvatarFallback className="rounded-none bg-[#151515] text-xs font-bold">
-                      {(user.nickname || "U")[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="max-w-28 truncate text-sm font-semibold sm:max-w-40">
-                    {user.nickname}
-                  </span>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="flex h-11 items-center px-2 text-sm text-[#9A9893] hover:text-[#F2F0EB] hover:underline hover:underline-offset-4"
-                >
-                  Đăng xuất
-                </button>
-              </>
-            ) : (
-              isRegistrationOpen ? (
+                  ) : null}
+                </>
+              ) : isRegistrationOpen ? (
                 <Button onClick={handleLoginClick} className={actionBtn}>
                   Đăng nhập để đăng ký
                 </Button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleLoginClick}
-                  className="flex h-11 items-center px-1 text-sm font-semibold underline underline-offset-4"
-                >
-                  Đăng nhập
-                </button>
-              )
-            )}
+              ) : null}
+            </div>
           </div>
         </div>
       </section>
@@ -601,7 +591,7 @@ const HeroBanner = ({ tournament }: HeroBannerProps) => {
           setSoloUnregConfirmOpen(nextOpen);
         }}
       >
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-md gap-0 rounded-sm border-neutral-700 bg-[#141414] p-0 text-neutral-200 shadow-none sm:w-full sm:max-w-md">
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-md gap-0 rounded-sm border-neutral-700 bg-[#231C33] p-0 text-neutral-200 shadow-none sm:w-full sm:max-w-md">
           <DialogHeader className="space-y-2 border-b border-neutral-700 px-4 py-4 text-left sm:px-5">
             <DialogTitle className="text-sm font-extrabold uppercase tracking-widest text-white">
               Xác nhận hủy đăng ký

@@ -20,9 +20,9 @@ import { useValorantAssets } from "@/hooks/useValorantAssets";
 
 export type BanPickTeams = Record<TeamSlot, { name: string; tag: string }>;
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
-const RED = "text-[#FF4A3D]";
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
+const RED = "text-[#FF2E6E]";
 
 const SIDE_VI: Record<Side, string> = { ATK: "Tấn công", DEF: "Phòng thủ" };
 const VERB: Record<BanPickStepKind, string> = { ban: "Cấm", pick: "Chọn", side: "Bên" };
@@ -52,7 +52,7 @@ const Segmented = <T extends string | number>({
         disabled={disabled}
         onClick={() => onChange(o.value)}
         className={`min-h-11 px-3.5 text-sm font-bold disabled:opacity-50 ${
-          o.value === value ? "bg-[#F2F0EB] text-[#0B0B0B]" : "text-[#F2F0EB] hover:bg-[#1A1A19]"
+          o.value === value ? "bg-[#E6E61E] text-[#1B1527]" : "text-white hover:bg-[#1A1A19]"
         }`}
       >
         {o.label}
@@ -188,7 +188,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
           : "chọn 1 map";
     const low = remaining <= 5;
     return (
-      <div className={myTurn ? "bg-[#F2F0EB] text-[#0B0B0B]" : ""}>
+      <div className={myTurn ? "bg-[#E6E61E] text-[#1B1527]" : ""}>
         <div className={`flex items-center justify-between gap-4 py-3 ${myTurn ? "px-4 md:px-5" : ""}`}>
           <div className="min-w-0">
             <div className="text-[11px] font-extrabold tracking-[0.08em]">
@@ -208,9 +208,9 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
             {formatClock(remaining)}
           </div>
         </div>
-        <div className={`h-1 ${myTurn ? "bg-[#0B0B0B]/15" : "bg-[#2C2B29]"}`}>
+        <div className={`h-1 ${myTurn ? "bg-[#1B1527]/15" : "bg-[#352C4A]"}`}>
           <div
-            className={`h-full ${low ? "bg-[#FF4A3D]" : myTurn ? "bg-[#0B0B0B]" : "bg-[#F2F0EB]"}`}
+            className={`h-full ${low ? "bg-[#FF2E6E]" : myTurn ? "bg-[#1B1527]" : "bg-[#E6E61E]"}`}
             style={{ width: `${(remaining / limit) * 100}%`, transition: "width 250ms linear" }}
           />
         </div>
@@ -238,7 +238,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
           disabled={isSending}
           onClick={() => void send({ command: "ready", ready: !ready })}
           className={`min-h-12 w-full text-base font-extrabold disabled:opacity-60 ${
-            ready ? `border ${RULE} text-[#F2F0EB]` : "bg-[#F2F0EB] text-[#0B0B0B]"
+            ready ? `border ${RULE} text-white` : "bg-[#E6E61E] text-[#1B1527]"
           }`}
         >
           {ready ? "Đã sẵn sàng · bấm để huỷ" : "Sẵn sàng"}
@@ -251,7 +251,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
         <div>
           <div className={`mb-2 text-sm ${GREY}`}>
             Bên khởi đầu của {tag(viewerSlot!)} ở{" "}
-            <strong className="text-[#F2F0EB]">{sideTargetId ? mapName(sideTargetId) : ""}</strong>
+            <strong className="text-white">{sideTargetId ? mapName(sideTargetId) : ""}</strong>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {(["ATK", "DEF"] as Side[]).map((side) => (
@@ -260,7 +260,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
                 type="button"
                 disabled={isSending}
                 onClick={() => act({ side })}
-                className="min-h-12 bg-[#F2F0EB] text-base font-extrabold text-[#0B0B0B] hover:opacity-90 disabled:opacity-60"
+                className="min-h-12 bg-[#E6E61E] text-base font-extrabold text-[#1B1527] hover:opacity-90 disabled:opacity-60"
               >
                 {SIDE_VI[side]}
               </button>
@@ -289,8 +289,8 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
           type="button"
           disabled={isSending}
           onClick={() => act({ map_id: pending })}
-          className={`min-h-12 text-base font-extrabold text-[#0B0B0B] disabled:opacity-60 ${
-            step.kind === "ban" ? "bg-[#FF4A3D]" : "bg-[#F2F0EB]"
+          className={`min-h-12 text-base font-extrabold text-[#1B1527] disabled:opacity-60 ${
+            step.kind === "ban" ? "bg-[#FF2E6E]" : "bg-[#E6E61E]"
           }`}
         >
           {step.kind === "ban" ? "Cấm" : "Chọn"} {mapName(pending)}
@@ -355,15 +355,15 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
                   <div
                     aria-current={current ? "step" : undefined}
                     className={`flex min-h-12 items-center gap-2.5 px-3.5 text-sm ${
-                      current ? "bg-[#F2F0EB] text-[#0B0B0B]" : ""
+                      current ? "bg-[#E6E61E] text-[#1B1527]" : ""
                     }`}
                   >
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center border text-[11px] font-extrabold tabular-nums ${
                         current
-                          ? "border-[#0B0B0B]"
+                          ? "border-[#1B1527]"
                           : done
-                            ? "border-[#F2F0EB] bg-[#F2F0EB] text-[#0B0B0B]"
+                            ? "border-[#4A4063] bg-[#E6E61E] text-[#1B1527]"
                             : `${RULE} ${GREY}`
                       }`}
                     >
@@ -389,11 +389,11 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
                     <svg
                       viewBox="0 0 12 48"
                       preserveAspectRatio="none"
-                      className="h-auto w-3 shrink-0 self-stretch text-[#2C2B29]"
+                      className="h-auto w-3 shrink-0 self-stretch text-[#352C4A]"
                       aria-hidden="true"
                     >
                       {/* Bước hiện tại: tô cả mũi chevron → khối sáng thành hình mũi tên liền */}
-                      {current ? <path d="M0 -1 L11 24 L0 49 Z" fill="#F2F0EB" /> : null}
+                      {current ? <path d="M0 -1 L11 24 L0 49 Z" fill="#FFFFFF" /> : null}
                       <path d="M0 -1 L11 24 L0 49" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
                     </svg>
                   ) : current ? (
@@ -404,7 +404,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
                       className="h-auto w-3 shrink-0 self-stretch"
                       aria-hidden="true"
                     >
-                      <path d="M0 -1 L11 24 L0 49 Z" fill="#F2F0EB" />
+                      <path d="M0 -1 L11 24 L0 49 Z" fill="#FFFFFF" />
                     </svg>
                   ) : null}
                 </li>
@@ -415,7 +415,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
       ) : null}
 
       {/* Bản đồ */}
-      <div className="mt-6 grid grid-cols-1 border-t border-[#2C2B29] lg:grid-cols-2 lg:gap-x-8">
+      <div className="mt-6 grid grid-cols-1 border-t border-[#352C4A] lg:grid-cols-2 lg:gap-x-8">
         {s.state.maps.map((m) => {
           const image = mapImage(m.mapId);
           const isPending = pending === m.mapId;
@@ -428,7 +428,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
               onClick={() => setPending(isPending ? null : m.mapId)}
               className={`flex min-h-16 w-full items-stretch gap-3 border-b border-l-[3px] py-2 pl-2 text-left ${RULE} ${
                 isPending || sideTargetId === m.mapId
-                  ? "border-l-[#F2F0EB] bg-[#F2F0EB]/[0.07]"
+                  ? "border-l-[#4A4063] bg-[#E6E61E]/[0.07]"
                   : "border-l-transparent"
               } ${canTap ? "hover:bg-[#151514]" : "cursor-default"}`}
             >
@@ -462,7 +462,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
 
       {/* Bảng BTC */}
       {isAdmin ? (
-        <section className="mt-8 border-t border-[#2C2B29] pt-4">
+        <section className="mt-8 border-t border-[#352C4A] pt-4">
           <h2 className="m-0 text-lg font-extrabold">Bảng BTC</h2>
           {s.status === "waiting" ? (
             <div className="mt-3 grid gap-4">
@@ -514,7 +514,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
                   type="button"
                   disabled={isSending}
                   onClick={() => void send({ command: "start" })}
-                  className="min-h-12 bg-[#F2F0EB] px-6 text-base font-extrabold text-[#0B0B0B] disabled:opacity-60"
+                  className="min-h-12 bg-[#E6E61E] px-6 text-base font-extrabold text-[#1B1527] disabled:opacity-60"
                 >
                   Bắt đầu ban/pick
                 </button>
@@ -536,7 +536,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
                 type="button"
                 disabled={isSending}
                 onClick={reset}
-                className="min-h-11 border border-[#FF4A3D] px-4 text-sm font-bold text-[#FF4A3D] disabled:opacity-60"
+                className="min-h-11 border border-[#FF2E6E] px-4 text-sm font-bold text-[#FF2E6E] disabled:opacity-60"
               >
                 Làm lại
               </button>
@@ -548,7 +548,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
       {/* Lịch sử */}
       {s.state.actionLog.length ? (
         <section className="mt-8">
-          <h2 className="m-0 border-b border-[#2C2B29] pb-2 text-lg font-extrabold">Lịch sử</h2>
+          <h2 className="m-0 border-b border-[#352C4A] pb-2 text-lg font-extrabold">Lịch sử</h2>
           <ol className="m-0 list-none p-0">
             {s.state.actionLog.map((e, i) => (
               <li key={i} className={`flex gap-3 border-b ${RULE} py-2 text-sm`}>
@@ -567,7 +567,7 @@ const BanPickBoard = ({ room, teams, isLoggedIn }: Props) => {
       ) : null}
 
       {actionBar ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#2C2B29] bg-[#0B0B0B]">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#352C4A] bg-[#1B1527]">
           <div className="mx-auto w-full max-w-xl px-4 py-3">{actionBar}</div>
         </div>
       ) : null}

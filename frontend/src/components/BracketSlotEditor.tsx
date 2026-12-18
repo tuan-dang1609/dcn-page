@@ -15,9 +15,9 @@ import {
  * Swiss: chỉ vòng 1 (0-0) chọn tay; vòng sau bấm "Ghép cặp" để hệ thống ghép theo thành tích.
  */
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
-const FIELD_BASE = `min-h-11 border ${RULE} bg-[#0B0B0B] px-2 text-sm text-[#F2F0EB] disabled:opacity-50`;
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
+const FIELD_BASE = `min-h-11 border ${RULE} bg-[#1B1527] px-2 text-sm text-white disabled:opacity-50`;
 const FIELD = `${FIELD_BASE} w-full`;
 const BEST_OF = [1, 2, 3, 5, 7];
 
@@ -350,7 +350,7 @@ const BracketSlotEditor = ({ bracketId }: { bracketId: number }) => {
   );
 
   return (
-    <section className={`space-y-4 border ${RULE} bg-[#0B0B0B] p-4 text-[#F2F0EB]`} aria-labelledby={`slots-${bracketId}`}>
+    <section className={`space-y-4 border ${RULE} bg-[#1B1527] p-4 text-white`} aria-labelledby={`slots-${bracketId}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={`slots-${bracketId}`} className="m-0 text-base font-extrabold">
           Xếp đội & giờ thi đấu · {data.bracket.name || `Bracket #${bracketId}`}
@@ -440,7 +440,7 @@ const BracketSlotEditor = ({ bracketId }: { bracketId: number }) => {
                 return (
                   <div
                     key={match.id}
-                    className={`grid gap-2 border p-3 ${dirty ? "border-[#FF4A3D]" : RULE}`}
+                    className={`grid gap-2 border p-3 ${dirty ? "border-[#FF2E6E]" : RULE}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-extrabold">Trận {match.match_no}</span>
@@ -480,7 +480,7 @@ const BracketSlotEditor = ({ bracketId }: { bracketId: number }) => {
                         onClick={() => void saveOne(match.id)}
                         aria-label={`Lưu vòng ${round} trận ${match.match_no}`}
                         className={`min-h-11 px-4 text-sm font-extrabold disabled:opacity-40 ${
-                          dirty ? "bg-[#F2F0EB] text-[#0B0B0B]" : `border ${RULE}`
+                          dirty ? "bg-[#E6E61E] text-[#1B1527]" : `border ${RULE}`
                         }`}
                       >
                         {savingMatchId === match.id ? "Đang lưu…" : "Lưu"}
@@ -494,7 +494,7 @@ const BracketSlotEditor = ({ bracketId }: { bracketId: number }) => {
         ))}
       </div>
 
-      <div className={`sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t ${RULE} bg-[#0B0B0B] py-3`}>
+      <div className={`sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t ${RULE} bg-[#1B1527] py-3`}>
         <span className={`text-sm ${GREY}`}>{changes.length ? `${changes.length} trận chưa lưu` : "Không có thay đổi"}</span>
         <div className="flex gap-2">
           <button
@@ -509,7 +509,7 @@ const BracketSlotEditor = ({ bracketId }: { bracketId: number }) => {
             type="button"
             disabled={!changes.length || saving || savingMatchId !== null}
             onClick={() => void save()}
-            className="min-h-11 bg-[#F2F0EB] px-5 text-sm font-extrabold text-[#0B0B0B] disabled:opacity-50"
+            className="min-h-11 bg-[#E6E61E] px-5 text-sm font-extrabold text-[#1B1527] disabled:opacity-50"
           >
             {saving ? "Đang lưu…" : `Lưu tất cả${changes.length ? ` (${changes.length})` : ""}`}
           </button>

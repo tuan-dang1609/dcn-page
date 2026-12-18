@@ -29,7 +29,8 @@ export interface TftRound {
 
 export interface TftStanding {
   team_id: number;
-  rank: number;
+  /** null khi Vòng điểm chưa đánh ván nào. */
+  rank: number | null;
   total_points: number;
   games_played: number;
   wins: number;

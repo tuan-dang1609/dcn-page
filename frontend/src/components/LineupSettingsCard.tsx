@@ -71,7 +71,7 @@ const LineupSettingsCard = ({ tournamentId, token }: { tournamentId: string; tok
       {settingsQuery.isLoading ? (
         <p className="text-xs text-muted-foreground">Đang tải…</p>
       ) : settings && !settings.ready ? (
-        <p className="text-xs text-[#FF4A3D]">DB chưa có cột cài đặt — chạy backend/docs/match_lineup_settings.sql.</p>
+        <p className="text-xs text-[#FF2E6E]">DB chưa có cột cài đặt — chạy backend/docs/match_lineup_settings.sql.</p>
       ) : (
         <>
           <div className="space-y-1">
@@ -94,7 +94,7 @@ const LineupSettingsCard = ({ tournamentId, token }: { tournamentId: string; tok
                     type="button"
                     onClick={() => setMinutes(preset.minutes === null ? "" : String(preset.minutes))}
                     className={`min-h-11 border px-3 text-xs font-bold ${
-                      on ? "border-[#F2F0EB] bg-[#F2F0EB] text-[#0B0B0B]" : "border-[#2C2B29] text-[#9A9893]"
+                      on ? "border-[#4A4063] bg-[#E6E61E] text-[#1B1527]" : "border-[#352C4A] text-[#A29DB2]"
                     }`}
                   >
                     {preset.label}
@@ -106,7 +106,7 @@ const LineupSettingsCard = ({ tournamentId, token }: { tournamentId: string; tok
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
             <input
               type="checkbox"
-              className="h-5 w-5 shrink-0 accent-[#F2F0EB]"
+              className="h-5 w-5 shrink-0 accent-[#E6E61E]"
               checked={forfeit}
               onChange={(event) => setForfeit(event.target.checked)}
             />

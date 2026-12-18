@@ -513,10 +513,10 @@ const PlayerRow = ({
     pickState || isHoveredTeam
       ? ""
       : isLive
-        ? "text-[#FF4A3D]"
+        ? "text-[#FF2E6E]"
         : isWinner
-          ? "text-[#F2F0EB]"
-          : "text-[#9A9893]";
+          ? "text-white"
+          : "text-[#A29DB2]";
 
   return (
     <div
@@ -564,7 +564,7 @@ const AdvancesSlot = ({
       style={{ width: CARD_W, height: BRACKET_MATCH_TITLE_H + ROW_H }}
     >
       <div
-        className="flex shrink-0 items-start text-xs font-bold text-[#F2F0EB]"
+        className="flex shrink-0 items-start text-xs font-bold text-white"
         style={{ height: BRACKET_MATCH_TITLE_H }}
       >
         Đi tiếp
@@ -572,7 +572,7 @@ const AdvancesSlot = ({
       <div className={`${BRACKET_INNER_CARD_CLASS} flex flex-1 flex-col`}>
         <div
           className={`${BRACKET_ROW_SPLIT_CLASS} flex-1 cursor-default ${
-            isTbd ? BRACKET_ROW_TBD_CLASS : "bg-[#0B0B0B] font-bold text-[#F2F0EB]"
+            isTbd ? BRACKET_ROW_TBD_CLASS : "bg-[#1B1527] font-bold text-white"
           } ${hoverCls}`}
         >
           <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-sm">
@@ -950,7 +950,7 @@ const BracketHeadings = ({ items }: { items: BracketHeading[] }) => (
       ) : (
         <div
           key={`r-${item.x}-${item.y}`}
-          className="absolute border-t-2 border-[#F2F0EB] pt-1.5"
+          className="absolute border-t-2 border-[#4A4063] pt-1.5"
           style={{ left: item.x, top: item.y, width: CARD_W }}
         >
           <div
@@ -963,7 +963,7 @@ const BracketHeadings = ({ items }: { items: BracketHeading[] }) => (
             {item.title}
           </div>
           {item.meta ? (
-            <div className="text-[13px] text-[#9A9893]">{item.meta}</div>
+            <div className="text-[13px] text-[#A29DB2]">{item.meta}</div>
           ) : null}
         </div>
       ),
@@ -1326,7 +1326,7 @@ const DoubleElimBracket = ({
   );
 
   if (isLoading) {
-    return <p className="text-sm text-[#9A9893]">Đang tải nhánh đấu...</p>;
+    return <p className="text-sm text-[#A29DB2]">Đang tải nhánh đấu...</p>;
   }
 
   if (isError) {
@@ -2451,7 +2451,7 @@ const DoubleElimBracket = ({
 
   if (!layout) {
     return (
-      <p className="text-sm text-[#9A9893]">Không dựng được layout nhánh đấu.</p>
+      <p className="text-sm text-[#A29DB2]">Không dựng được layout nhánh đấu.</p>
     );
   }
 

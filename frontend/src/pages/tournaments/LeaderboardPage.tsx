@@ -14,6 +14,7 @@ import type {
 } from "@/api/tournaments";
 import PageLoader from "@/components/PageLoader";
 import TftLobbyBoard from "@/components/tft/TftLobbyBoard";
+import type { TftMilestone } from "@/components/tft/gameSchedule";
 import {
   Table,
   TableHeader,
@@ -51,6 +52,7 @@ type LeaderboardOutletContext = {
     id?: number | string;
     short_name?: string;
     registration_mode?: "org" | "individual" | string;
+    milestones?: TftMilestone[];
   };
   isLoading?: boolean;
 };
@@ -111,7 +113,7 @@ const LeaderboardPager = ({
   if (totalItems <= PAGE_SIZE) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border border-neutral-700 border-t-0 bg-[#141414] px-3 py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 border border-neutral-700 border-t-0 bg-[#231C33] px-3 py-2.5">
       <p className="text-xs font-semibold text-neutral-500">
         Trang {page}/{totalPages} · {totalItems} mục
       </p>
@@ -540,6 +542,7 @@ const LeaderboardPage = () => {
       ) : isIndividualMode ? (
         <TftLobbyBoard
           tournamentId={tournamentId}
+          milestones={tournament?.milestones}
           fallback={<IndividualResultsTable tournamentId={tournamentId} />}
         />
       ) : hasPlayerStats ? (

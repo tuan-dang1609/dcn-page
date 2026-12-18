@@ -21,11 +21,11 @@ import { roleChoices, roleLabel } from "@/lib/ingameRoles";
  * Liên Quân không hỏi vai trò.
  */
 
-const GREY = "text-[#9A9893]";
-const RULE = "border-[#2C2B29]";
+const GREY = "text-[#A29DB2]";
+const RULE = "border-[#352C4A]";
 const GHOST_BTN = `inline-flex min-h-11 items-center justify-center border ${RULE} px-3 text-sm font-bold disabled:opacity-50`;
 const PRIMARY_BTN =
-  "inline-flex min-h-11 items-center justify-center bg-[#F2F0EB] px-4 text-sm font-extrabold text-[#0B0B0B] disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center bg-[#E6E61E] px-4 text-sm font-extrabold text-[#1B1527] disabled:opacity-50";
 
 const formatTime = (value: string | null) =>
   value ? new Date(value).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "";
@@ -78,7 +78,7 @@ const TeamFinderPanel = ({ tournamentId, token }: Props) => {
   };
 
   if (finderQuery.isLoading) return <p className={`text-sm ${GREY}`}>Đang tải…</p>;
-  if (!finder) return <p className="text-sm text-[#FF4A3D]">Không tải được danh sách tìm đội.</p>;
+  if (!finder) return <p className="text-sm text-[#FF2E6E]">Không tải được danh sách tìm đội.</p>;
 
   const { tournament } = finder;
   const agent = me?.free_agent;
@@ -91,7 +91,7 @@ const TeamFinderPanel = ({ tournamentId, token }: Props) => {
       <div className={`grid gap-2 text-sm ${GREY}`}>
         <p className="m-0">Đã ghép đội lúc {formatTime(tournament.team_formed_at)}.</p>
         {agent?.status === "unplaced" ? (
-          <p className="m-0 text-[#FF4A3D]">Chưa đủ người để xếp bạn vào đội — liên hệ BTC nếu muốn làm dự bị.</p>
+          <p className="m-0 text-[#FF2E6E]">Chưa đủ người để xếp bạn vào đội — liên hệ BTC nếu muốn làm dự bị.</p>
         ) : null}
       </div>
     );
@@ -102,7 +102,7 @@ const TeamFinderPanel = ({ tournamentId, token }: Props) => {
       {/* Lời mời */}
       {me?.invites.length ? (
         <section>
-          <h3 className={`m-0 border-b-2 border-[#F2F0EB] pb-2 text-base font-extrabold`}>Lời mời vào đội</h3>
+          <h3 className={`m-0 border-b-2 border-[#4A4063] pb-2 text-base font-extrabold`}>Lời mời vào đội</h3>
           <ul className="m-0 list-none p-0">
             {me.invites.map((invite) => (
               <li key={invite.id} className={`flex flex-wrap items-center gap-2 border-b ${RULE} py-2`}>
@@ -136,7 +136,7 @@ const TeamFinderPanel = ({ tournamentId, token }: Props) => {
 
       {/* Ghép ngẫu nhiên */}
       <section className="grid gap-3">
-        <h3 className="m-0 border-b-2 border-[#F2F0EB] pb-2 text-base font-extrabold">Ghép đội ngẫu nhiên</h3>
+        <h3 className="m-0 border-b-2 border-[#4A4063] pb-2 text-base font-extrabold">Ghép đội ngẫu nhiên</h3>
         <p className={`m-0 text-sm ${GREY}`}>
           Hết hạn đăng ký{tournament.register_end ? ` (${formatTime(tournament.register_end)})` : ""}, hệ thống tự xếp
           những người đăng ký vào đội {tournament.roster_min} người
@@ -161,7 +161,7 @@ const TeamFinderPanel = ({ tournamentId, token }: Props) => {
               <button
                 type="button"
                 disabled={busy}
-                className="min-h-11 px-2 text-sm font-bold text-[#FF4A3D] disabled:opacity-50"
+                className="min-h-11 px-2 text-sm font-bold text-[#FF2E6E] disabled:opacity-50"
                 onClick={() => void run(() => leaveFreeAgents(tournamentId, token), "Đã rút khỏi danh sách ghép")}
               >
                 Rút
@@ -189,14 +189,14 @@ const TeamFinderPanel = ({ tournamentId, token }: Props) => {
             <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
               <input
                 type="checkbox"
-                className="h-5 w-5 shrink-0 accent-[#F2F0EB]"
+                className="h-5 w-5 shrink-0 accent-[#E6E61E]"
                 checked={canCaptain}
                 onChange={(event) => setCanCaptain(event.target.checked)}
               />
               Sẵn sàng làm đội trưởng (ban/pick, check-in)
             </label>
             <input
-              className={`min-h-11 w-full border ${RULE} bg-transparent px-3 text-sm outline-none focus:border-[#F2F0EB]`}
+              className={`min-h-11 w-full rounded-lg border ${RULE} bg-[#231C33] px-3 text-sm outline-none focus:border-[#E6E61E]`}
               placeholder="Ghi chú (rank, tướng / agent hay chơi…)"
               maxLength={200}
               value={note}
@@ -240,7 +240,7 @@ const TeamFinderPanel = ({ tournamentId, token }: Props) => {
 
       {/* Đội đang tuyển */}
       <section className="grid gap-3">
-        <h3 className="m-0 border-b-2 border-[#F2F0EB] pb-2 text-base font-extrabold">
+        <h3 className="m-0 border-b-2 border-[#4A4063] pb-2 text-base font-extrabold">
           Đội đang tuyển <span className={`text-sm font-bold ${GREY}`}>{finder.teams.length}</span>
         </h3>
         {needsRole && finder.teams.length ? (
@@ -263,7 +263,7 @@ const TeamFinderPanel = ({ tournamentId, token }: Props) => {
                       {team.recruit_roles.length ? (
                         <>
                           {" · cần "}
-                          <span className="font-bold text-[#FF4A3D]">{team.recruit_roles.map(roleLabel).join(", ")}</span>
+                          <span className="font-bold text-[#FF2E6E]">{team.recruit_roles.map(roleLabel).join(", ")}</span>
                         </>
                       ) : null}
                     </div>

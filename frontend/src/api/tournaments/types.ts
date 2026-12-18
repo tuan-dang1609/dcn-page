@@ -52,6 +52,9 @@ export interface TournamentBySlugResponse {
     }>;
     registered_count?: number;
     registration_mode?: "org" | "individual" | string;
+    /** Slug / tên series chứa giải; null = giải lẻ (không thuộc series). */
+    series_slug?: string | null;
+    series_name?: string | null;
     max_player_per_team?: number;
     short_name?: string;
     game_name?: string;
